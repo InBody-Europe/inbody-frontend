@@ -8,6 +8,8 @@ Headless Next.js (App Router) site for **InBody**, driven by WordPress (WPGraphQ
 
 Homepage sections (top → bottom): Hero → Sectors → Model CTA → Blog teaser → Contact form.
 
+Product detail: `app/product/[slug]/` — CPT-driven; sections live under `components/product/` (Hero → Intro → Feature grid; more to follow).
+
 Shared chrome: Navbar / mega menu, Footer.
 
 ## Stack notes
@@ -53,6 +55,7 @@ Common pattern: light ink copy + **bold primary** highlight word(s).
 - Button radius: `--button-radius` (`5px`)
 - Card / panel corners on homepage: often `20px`
 - Mega menu bottom radius: `10px`
+- Heroes under the nav: fixed navbar + `<HeroNavTone fill="…" />` + `.hero-under-nav`. Nav is truly transparent over the hero (default ink/red colors); solid white after scroll / mega / search / mobile menu. Non-hero pages keep a spacer under the fixed bar.
 
 ## Shadows
 

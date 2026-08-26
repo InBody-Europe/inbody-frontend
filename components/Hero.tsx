@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/Container";
+import { HeroNavTone } from "@/components/HeroNavTone";
 import type { HomepageHero } from "@/lib/graphql/homepage";
 
 function usePrefersReducedMotion() {
@@ -94,10 +95,11 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
 
   return (
     <section
-      className="hero-shell relative overflow-hidden min-h-[calc(100dvh-var(--navbar-height))] [@media(max-height:540px)]:min-h-0"
+      className="hero-shell hero-under-nav relative overflow-hidden min-h-[100dvh] [@media(max-height:540px)]:min-h-0"
       aria-label="Introduction"
     >
-      <div className="hero-gradient pointer-events-none absolute inset-0" aria-hidden />
+      <HeroNavTone fill="#67767f" />
+      <div className="hero-gradient pointer-events-none absolute" aria-hidden />
 
       <Container className="relative z-10 flex min-h-[inherit] flex-col lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:grid-rows-1 lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-x-16">
         <div className="hero-copy mx-auto flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center py-8 text-center sm:py-10 lg:mx-0 lg:items-start lg:py-8 lg:text-left">
@@ -140,7 +142,7 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
                 preload
                 unoptimized
                 sizes="(max-width: 639px) 92vw, (max-width: 1023px) 80vw, 50vw"
-                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[calc(100dvh-var(--navbar-height))] lg:w-full lg:max-w-none"
+                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[100dvh] lg:w-full lg:max-w-none"
                 style={{
                   // Hero asset has ~17px empty space under the machines.
                   transform: `translateY(${imageLift})`,

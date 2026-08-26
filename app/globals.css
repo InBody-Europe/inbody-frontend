@@ -21,6 +21,13 @@
   --duration-button: 300ms;
   --button-radius: 5px;
 
+  --product-intro-bg: linear-gradient(
+    139deg,
+    rgba(240, 240, 241, 0.5) 0%,
+    #f7f7f8 49.84%,
+    rgba(240, 240, 241, 0.5) 100.33%
+  );
+
   --text-h1: 36px;
   --text-h1-lh: 110%;
   --text-h2: 28px;
@@ -130,11 +137,41 @@
 }
 
 html {
+  /* Fallback until Navbar measures the real sticky bar height. */
   --navbar-height: calc(
-    var(--logo-height) + var(--navbar-pad-y) * 2 + env(safe-area-inset-top, 0px)
+    max(var(--logo-height), 2.75rem) + var(--navbar-pad-y) * 2 + env(safe-area-inset-top, 0px)
   );
   scrollbar-gutter: stable;
   scroll-padding-top: var(--navbar-height);
+}
+
+body {
+  background: #ffffff;
+  color: var(--foreground);
+  font-weight: 300;
+}
+
+html[data-hero-nav],
+html[data-hero-nav] body {
+  background: var(--hero-seam-fill, #ffffff);
+}
+
+.hero-under-nav {
+  /* Cancels the navbar spacer before hydration; cleared once data-hero-nav is set. */
+  margin-top: calc(-1 * var(--navbar-height));
+}
+
+html[data-hero-nav] .hero-under-nav {
+  margin-top: 0;
+}
+
+.navbar-spacer {
+  height: var(--navbar-height);
+  flex-shrink: 0;
+}
+
+html[data-hero-nav] .navbar-spacer {
+  display: none;
 }
 
 .site-container {
@@ -143,12 +180,6 @@ html {
   margin-inline: auto;
   padding-left: max(var(--container-px), env(safe-area-inset-left, 0px));
   padding-right: max(var(--container-px), env(safe-area-inset-right, 0px));
-}
-
-body {
-  background: #ffffff;
-  color: var(--foreground);
-  font-weight: 300;
 }
 
 img {
@@ -267,15 +298,58 @@ a.text-mega-item:focus-visible {
   background: #67767f;
 }
 
+.product-hero-gradient {
+  top: -12%;
+  right: -12%;
+  bottom: -12%;
+  left: -12%;
+  background: linear-gradient(
+    180deg,
+    #b2b4b8 0.34%,
+    rgba(255, 255, 255, 0) 125.33%,
+    rgba(255, 255, 255, 0.26) 175.71%
+  );
+  animation: product-hero-drift 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.product-intro-band {
+  background: var(--product-intro-bg);
+}
+
+.product-feature-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: stretch;
+}
+
+.product-feature-card {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 11.6px 0 rgba(0, 0, 0, 0.08);
+}
+
+.product-feature-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  min-height: calc(var(--text-h4) * var(--text-h4-lh) * 2);
+  overflow: hidden;
+}
+
 .hero-gradient {
+  top: -18%;
+  right: -18%;
+  bottom: -18%;
+  left: -18%;
   background: linear-gradient(
     106deg,
     rgba(103, 118, 127, 0.91) 7.13%,
     rgba(162, 178, 200, 0.5) 42.39%,
     rgba(247, 247, 248, 0.5) 122.7%
   );
-  background-size: 180% 180%;
-  animation: hero-drift 18s var(--ease-out) infinite alternate;
+  animation: hero-drift 12s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 .hero-enter {
@@ -345,10 +419,19 @@ a.text-mega-item:focus-visible {
 
 @keyframes hero-drift {
   0% {
-    background-position: 8% 42%;
+    transform: translate3d(-4%, -3%, 0) scale(1.06);
   }
   100% {
-    background-position: 92% 58%;
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+}
+
+@keyframes product-hero-drift {
+  0% {
+    transform: translate3d(0, -5%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 5%, 0) scale(1.1);
   }
 }
 
@@ -456,10 +539,20 @@ a.text-mega-item:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-gradient,
+  .product-hero-gradient,
   .hero-enter,
   .hero-image-enter,
   .hero-caret {
     animation: none;
+  }
+
+  .hero-gradient,
+  .product-hero-gradient {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: none;
   }
 
   .hero-enter,

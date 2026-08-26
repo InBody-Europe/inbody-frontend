@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import Image from "next/image";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Container } from "@/components/Container";
+import { InBodyLogo } from "@/components/InBodyLogo";
 import { Button } from "@/components/ui/Button";
 import { MegaMenu } from "@/components/MegaMenu";
 import { MobileNav } from "@/components/MobileNav";
@@ -64,6 +64,7 @@ function NavLabel({
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const headerRef = useRef<HTMLElement>(null);
   const menuId = useId();
   const megaId = useId();
   const searchId = useId();
@@ -73,6 +74,8 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menuPath, setMenuPath] = useState(pathname);
+  const [overHero, setOverHero] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   if (pathname !== menuPath) {
     setMenuPath(pathname);
@@ -80,11 +83,15 @@ export function Navbar() {
     setMegaLabel(null);
     setSearchOpen(false);
     setQuery("");
+    setScrolled(false);
   }
 
   const megaOpen = Boolean(
     !searchOpen && megaLabel && navigation.some((item) => item.label === megaLabel && item.columns),
   );
+
+  const overlayOpen = megaOpen || searchOpen || menuOpen;
+  const transparent = overHero && !scrolled && !overlayOpen;
 
   function closeSearch() {
     setSearchOpen(false);
@@ -103,6 +110,42 @@ export function Navbar() {
     closeSearch();
     router.push(first.href);
   }
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const syncHeight = () => {
+      document.documentElement.style.setProperty(
+        "--navbar-height",
+        `${Math.ceil(header.getBoundingClientRect().height)}px`,
+      );
+    };
+
+    syncHeight();
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--navbar-height");
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncHero = () => setOverHero(Boolean(root.dataset.heroNav));
+    syncHero();
+    const observer = new MutationObserver(syncHero);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-hero-nav"] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!megaOpen && !searchOpen) return;
@@ -166,11 +209,20 @@ export function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header
-      className={`sticky top-0 z-50 overflow-visible bg-white pt-[env(safe-area-inset-top,0px)] transition-[box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transition-none ${
-        megaOpen || searchOpen ? "shadow-none" : "shadow-navbar"
-      }`}
-    >
+    <>
+      <header
+        ref={headerRef}
+        className={[
+          "fixed inset-x-0 top-0 z-50 overflow-visible pt-[env(safe-area-inset-top,0px)]",
+          "transition-[background-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)]",
+          "motion-reduce:transition-none",
+          transparent ? "bg-transparent shadow-none" : "bg-white",
+          !transparent && (megaOpen || searchOpen) ? "shadow-none" : "",
+          !transparent && !(megaOpen || searchOpen) ? "shadow-navbar" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
       <Container className="relative">
         <div
           className={`relative flex min-w-0 items-center justify-between gap-2 py-[var(--navbar-pad-y)] lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] ${
@@ -185,15 +237,8 @@ export function Navbar() {
               closeSearch();
             }}
           >
-            <Image
-              src="/inbody-logo.svg"
-              alt="InBody home"
-              width={140}
-              height={41}
-              priority
-              unoptimized
-              className="h-[var(--logo-height)] w-[var(--logo-width)]"
-            />
+            <InBodyLogo className="h-[var(--logo-height)] w-[var(--logo-width)] text-primary" />
+            <span className="sr-only">InBody home</span>
           </Link>
 
           {searchOpen ? (
@@ -358,5 +403,7 @@ export function Navbar() {
         </SlideDown>
       </div>
     </header>
+      <div className="navbar-spacer" aria-hidden />
+    </>
   );
 }

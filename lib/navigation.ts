@@ -107,36 +107,27 @@ export const navigation: NavItem[] = [
       {
         groups: [
           group("Body Composition Analyzers", [
-            { label: "InBody 270", href: "/products/inbody-270" },
-            { label: "InBody 380", href: "/products/inbody-380" },
-            { label: "InBody 570", href: "/products/inbody-570" },
-            { label: "InBody 580", href: "/products/inbody-580" },
-            { label: "InBody 770", href: "/products/inbody-770" },
-            { label: "InBody 970", href: "/products/inbody-970" },
-            { label: "InBody S10", href: "/products/inbody-s10" },
-            { label: "InBody BWA 2.0", href: "/products/inbody-bwa-2" },
-            { label: "BSM170 Stadiometer", href: "/products/bsm170" },
-            { label: "Compare Body Composition Analyzers", href: "/products/compare" },
+            { label: "InBody 270S", href: "/product/inbody-270s" },
+            { label: "InBody 380", href: "/product/inbody-380" },
+            { label: "InBody 580", href: "/product/inbody-580" },
+            { label: "InBody 770S", href: "/product/inbody-770s" },
+            { label: "InBody 970S", href: "/product/inbody-970s" },
+            { label: "InBody S10", href: "/product/inbody-s10" },
+            { label: "InBody BWA2.0S", href: "/product/inbody-bwa2-0s" },
+            { label: "InBody FRA", href: "/product/inbody-fra" },
+            { label: "InBody BSM 170", href: "/product/inbody-bsm-170" },
           ], "analyzers"),
           group("Hand Dynamometer", [
-            { label: "InGrip", href: "/products/ingrip" },
+            { label: "InBody InGrip", href: "/product/inbody-ingrip" },
           ], "dynamometer"),
         ],
       },
       {
         groups: [
           group("Blood Pressure Monitors", [
-            { label: "BPBIO 250", href: "/products/bpbio-250" },
-            { label: "BPBIO 750", href: "/products/bpbio-750" },
+            { label: "InBody BPBIO 750", href: "/product/inbody-bpbio-750" },
           ], "bloodPressure"),
-          group("Body Composition Kiosk", [
-            { label: "InBody Touch", href: "/products/inbody-touch" },
-          ], "kiosk"),
           group("Software Solutions", [
-            {
-              label: "LookinBody Web Cloud Data Database Management",
-              href: "/products/lookinbody-web",
-            },
             { label: "InBody Data Integration", href: "/data-integration" },
           ], "software"),
           group("InBody Academy", [
