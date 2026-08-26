@@ -1,6 +1,10 @@
-# InBody frontend
+<p align="center">
+  <img src="public/inbody-logo.svg" alt="InBody" width="180" />
+</p>
 
-Headless Next.js site for InBody, backed by WordPress (WPGraphQL, ACF, Gravity Forms).
+# InBody Europe frontend
+
+Headless Next.js site for InBody Europe, backed by WordPress (WPGraphQL, ACF, Gravity Forms).
 
 ## Setup
 
@@ -12,7 +16,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Docs for agents / design
+## Docs
 
-- [DESIGN.md](./DESIGN.md) — brand, tokens, layout, comment rules
-- [AGENTS.md](./AGENTS.md) — Next.js version notes + pointer to DESIGN.md
+- [DESIGN.md](./DESIGN.md) - brand, tokens, layout, comment rules
+- [AGENTS.md](./AGENTS.md) - Next.js version notes + pointer to DESIGN.md
