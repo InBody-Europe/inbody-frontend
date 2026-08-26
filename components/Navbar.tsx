@@ -1,0 +1,362 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Container } from "@/components/Container";
+import { Button } from "@/components/ui/Button";
+import { MegaMenu } from "@/components/MegaMenu";
+import { MobileNav } from "@/components/MobileNav";
+import { SearchInput, SearchResults } from "@/components/SearchPanel";
+import { SlideDown } from "@/components/SlideDown";
+import { ChevronIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
+import {
+  filterSearchHits,
+  isActivePath,
+  isItemActive,
+  navigation,
+  type NavItem,
+} from "@/lib/navigation";
+
+function navItemClass(active: boolean) {
+  return [
+    "group relative inline-flex items-center gap-1.5 whitespace-nowrap text-button text-ink",
+    "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+    "hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary",
+    "motion-reduce:transition-none",
+    active ? "text-primary" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function NavLabel({
+  item,
+  active,
+  open,
+}: {
+  item: NavItem;
+  active: boolean;
+  open?: boolean;
+}) {
+  return (
+    <>
+      <span className="relative">
+        {item.label}
+        <span
+          className={`absolute inset-x-0 -bottom-1 h-px origin-left bg-primary transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+            active || open ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+          }`}
+        />
+      </span>
+      {item.hasDropdown ? (
+        <ChevronIcon
+          className={`mt-px size-[10px] w-[18px] shrink-0 text-icon transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+            open ? "rotate-180" : "group-hover:translate-y-px"
+          }`}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const menuId = useId();
+  const megaId = useId();
+  const searchId = useId();
+  const searchResultsId = useId();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [megaLabel, setMegaLabel] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [menuPath, setMenuPath] = useState(pathname);
+
+  if (pathname !== menuPath) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+    setMegaLabel(null);
+    setSearchOpen(false);
+    setQuery("");
+  }
+
+  const megaOpen = Boolean(
+    !searchOpen && megaLabel && navigation.some((item) => item.label === megaLabel && item.columns),
+  );
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery("");
+  }
+
+  function openSearch() {
+    setMegaLabel(null);
+    setMenuOpen(false);
+    setSearchOpen(true);
+  }
+
+  function submitSearch() {
+    const first = filterSearchHits(query)[0];
+    if (!first) return;
+    closeSearch();
+    router.push(first.href);
+  }
+
+  useEffect(() => {
+    if (!megaOpen && !searchOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest("[data-mega], [data-mega-trigger], [data-search], [data-search-trigger]")) {
+        return;
+      }
+      setMegaLabel(null);
+      setSearchOpen(false);
+      setQuery("");
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (searchOpen) {
+        setSearchOpen(false);
+        setQuery("");
+        return;
+      }
+      setMegaLabel(null);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [megaOpen, searchOpen]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (desktop.matches) setMenuOpen(false);
+      else setMegaLabel(null);
+    };
+
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      root.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  return (
+    <header
+      className={`sticky top-0 z-50 overflow-visible bg-white pt-[env(safe-area-inset-top,0px)] transition-[box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+        megaOpen || searchOpen ? "shadow-none" : "shadow-navbar"
+      }`}
+    >
+      <Container className="relative">
+        <div
+          className={`relative flex min-w-0 items-center justify-between gap-2 py-[var(--navbar-pad-y)] lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] ${
+            searchOpen ? "lg:gap-x-6 xl:gap-x-8" : "lg:gap-x-4 xl:gap-x-8"
+          }`}
+        >
+          <Link
+            href="/"
+            className="shrink-0 justify-self-start rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            onClick={() => {
+              setMegaLabel(null);
+              closeSearch();
+            }}
+          >
+            <Image
+              src="/inbody-logo.svg"
+              alt="InBody home"
+              width={140}
+              height={41}
+              priority
+              unoptimized
+              className="h-[var(--logo-height)] w-[var(--logo-width)]"
+            />
+          </Link>
+
+          {searchOpen ? (
+            <div className="relative min-w-0 flex-1 px-2 sm:px-3 lg:hidden">
+              <SearchInput
+                id={`${searchId}-mobile`}
+                query={query}
+                onQuery={setQuery}
+                onSubmit={submitSearch}
+                active={searchOpen}
+                className="w-full min-w-0"
+              />
+              <SearchResults
+                id={`${searchResultsId}-mobile`}
+                open={searchOpen}
+                query={query}
+                onNavigate={closeSearch}
+                className="inset-x-0"
+              />
+            </div>
+          ) : null}
+
+          <nav
+            aria-label="Primary"
+            className={`relative hidden min-w-0 lg:block ${searchOpen ? "w-full" : "justify-self-center"}`}
+          >
+            <ul
+              className={`flex items-center justify-center whitespace-nowrap gap-[var(--nav-gap)] transition-[opacity,transform] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none ${
+                searchOpen
+                  ? "pointer-events-none -translate-y-1.5 opacity-0"
+                  : "translate-y-0 opacity-100"
+              }`}
+              aria-hidden={searchOpen}
+              inert={searchOpen}
+            >
+              {navigation.map((item) => {
+                const active = isItemActive(pathname, item);
+                const open = megaLabel === item.label;
+                const itemMegaId = `${megaId}-${item.label.replace(/\s+/g, "-")}`;
+
+                return (
+                  <li key={item.label}>
+                    {item.columns ? (
+                      <button
+                        type="button"
+                        className={navItemClass(active || open)}
+                        aria-expanded={open}
+                        aria-controls={itemMegaId}
+                        data-mega-trigger
+                        onClick={() => setMegaLabel(open ? null : item.label)}
+                      >
+                        <NavLabel item={item} active={active} open={open} />
+                      </button>
+                    ) : (
+                      <Link
+                        href={item.href ?? "/"}
+                        className={navItemClass(active)}
+                        aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                        onClick={() => setMegaLabel(null)}
+                      >
+                        <NavLabel item={item} active={active} />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div
+              className={`absolute inset-0 flex min-w-0 items-center transition-[opacity,transform] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none ${
+                searchOpen
+                  ? "translate-y-0 opacity-100"
+                  : "pointer-events-none translate-y-1.5 opacity-0"
+              }`}
+              inert={!searchOpen}
+            >
+              <SearchInput
+                id={searchId}
+                query={query}
+                onQuery={setQuery}
+                onSubmit={submitSearch}
+                active={searchOpen}
+                className="w-full min-w-0"
+              />
+            </div>
+            <SearchResults
+              id={searchResultsId}
+              open={searchOpen}
+              query={query}
+              onNavigate={closeSearch}
+              className="inset-x-0"
+            />
+          </nav>
+
+          <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3 xl:gap-4">
+            <button
+              type="button"
+              aria-label={searchOpen ? "Close search" : "Search"}
+              aria-expanded={searchOpen}
+              aria-controls={searchResultsId}
+              data-search-trigger
+              className="inline-flex size-[44px] items-center justify-center rounded-[4px] text-icon transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              onClick={() => (searchOpen ? closeSearch() : openSearch())}
+            >
+              {searchOpen ? (
+                <CloseIcon className="size-[26px]" />
+              ) : (
+                <SearchIcon className="size-[26px]" />
+              )}
+            </button>
+
+            <Button href="/contact" variant="secondary" size="sm" className="max-lg:hidden">
+              Contact
+            </Button>
+
+            {searchOpen ? null : (
+              <button
+                type="button"
+                className="inline-flex size-[44px] items-center justify-center rounded-[4px] text-icon transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden motion-reduce:transition-none"
+                aria-expanded={menuOpen}
+                aria-controls={menuId}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? <CloseIcon className="size-[26px]" /> : <MenuIcon className="size-[26px]" />}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {navigation
+          .filter((item) => item.columns)
+          .map((item) => (
+            <MegaMenu
+              key={item.label}
+              id={`${megaId}-${item.label.replace(/\s+/g, "-")}`}
+              open={!searchOpen && megaLabel === item.label}
+              columns={item.columns ?? []}
+              pathname={pathname}
+              onNavigate={() => setMegaLabel(null)}
+            />
+          ))}
+      </Container>
+
+      <div className="absolute inset-x-0 top-full z-50 lg:hidden">
+        <SlideDown open={menuOpen} id={menuId} className="border-t border-border bg-white shadow-navbar">
+          <div className="max-h-[calc(100dvh-var(--navbar-height))] overflow-y-auto">
+            <Container>
+              <div
+                className={`transition-[transform,opacity] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none ${
+                  menuOpen ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
+                }`}
+              >
+                <MobileNav
+                  key={pathname}
+                  items={navigation}
+                  pathname={pathname}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              </div>
+            </Container>
+          </div>
+        </SlideDown>
+      </div>
+    </header>
+  );
+}
