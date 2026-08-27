@@ -143,6 +143,7 @@ html {
   );
   scrollbar-gutter: stable;
   scroll-padding-top: var(--navbar-height);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -315,6 +316,12 @@ a.text-mega-item:focus-visible {
 
 .product-intro-band {
   background: var(--product-intro-bg);
+}
+
+.product-gated-form-panel {
+  border-radius: 10px;
+  background: var(--product-intro-bg);
+  box-shadow: 0 0 11.6px 0 rgba(0, 0, 0, 0.08);
 }
 
 .product-feature-list {
@@ -538,6 +545,10 @@ a.text-mega-item:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .hero-gradient,
   .product-hero-gradient,
   .hero-enter,

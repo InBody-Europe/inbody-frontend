@@ -5,8 +5,21 @@ import { useEffect, useRef, useState } from "react";
 
 const LENS_SIZE = 180;
 const ZOOM = 2.5;
-/** px per second — leisurely DVD bounce */
-const SPEED = 72;
+/** Desktop px/s — leisurely DVD bounce */
+const SPEED_DESKTOP = 72;
+/** Narrow viewports: same px/s feels much faster on a small box */
+const SPEED_MOBILE = 28;
+
+function bounceSpeed(width: number) {
+  return width < 640 ? SPEED_MOBILE : SPEED_DESKTOP;
+}
+
+function withSpeed(vx: number, vy: number, speed: number) {
+  return {
+    vx: (vx === 0 ? 1 : Math.sign(vx)) * speed,
+    vy: (vy === 0 ? 1 : Math.sign(vy)) * speed,
+  };
+}
 
 type ProductImageMagnifierProps = {
   src: string;
@@ -85,8 +98,8 @@ export function ProductImageMagnifier({
   const rafRef = useRef<number | null>(null);
   const posRef = useRef({ x: 24, y: 24 });
   const velRef = useRef({
-    vx: SPEED * (Math.random() > 0.5 ? 1 : -1),
-    vy: SPEED * (Math.random() > 0.5 ? 1 : -1),
+    vx: SPEED_DESKTOP * (Math.random() > 0.5 ? 1 : -1),
+    vy: SPEED_DESKTOP * (Math.random() > 0.5 ? 1 : -1),
   });
   const lastTsRef = useRef<number | null>(null);
   const hoveringRef = useRef(false);
@@ -149,6 +162,7 @@ export function ProductImageMagnifier({
       if (!entry) return;
       const { width: w, height: h } = entry.contentRect;
       sizeRef.current = { w, h };
+      velRef.current = withSpeed(velRef.current.vx, velRef.current.vy, bounceSpeed(w));
       if (!hoveringRef.current && w > LENS_SIZE && h > LENS_SIZE) {
         placeAtCenter(posRef.current.x + LENS_SIZE / 2, posRef.current.y + LENS_SIZE / 2, true);
       }
@@ -177,24 +191,25 @@ export function ProductImageMagnifier({
         const maxY = h - LENS_SIZE;
         let { x, y } = posRef.current;
         let { vx, vy } = velRef.current;
+        const speed = bounceSpeed(w);
 
         x += vx * dt;
         y += vy * dt;
 
         if (x <= 0) {
           x = 0;
-          vx = Math.abs(vx);
+          vx = speed;
         } else if (x >= maxX) {
           x = maxX;
-          vx = -Math.abs(vx);
+          vx = -speed;
         }
 
         if (y <= 0) {
           y = 0;
-          vy = Math.abs(vy);
+          vy = speed;
         } else if (y >= maxY) {
           y = maxY;
-          vy = -Math.abs(vy);
+          vy = -speed;
         }
 
         posRef.current = { x, y };
