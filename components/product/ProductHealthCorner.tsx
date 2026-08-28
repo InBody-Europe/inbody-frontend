@@ -8,10 +8,14 @@ export function ProductHealthCorner({
   headingBold,
   paragraphs,
   image,
+  imagePosition,
 }: ProductHealthCornerData) {
   if (!image && !headingStart && !headingBold && paragraphs.length === 0) {
     return null;
   }
+
+  const imageLeft = imagePosition === "left";
+  const hasImage = Boolean(image);
 
   return (
     <section
@@ -20,7 +24,12 @@ export function ProductHealthCorner({
     >
       <Container className="grid items-center gap-10 sm:gap-12 lg:grid-cols-2 lg:gap-14 xl:gap-20">
         {image ? (
-          <Reveal className="relative min-w-0 justify-self-center lg:justify-self-start">
+          <Reveal
+            className={[
+              "relative min-w-0 justify-self-center",
+              imageLeft ? "lg:order-1 lg:justify-self-start" : "lg:order-2 lg:justify-self-end",
+            ].join(" ")}
+          >
             <Image
               src={image.src}
               alt={image.alt}
@@ -35,9 +44,13 @@ export function ProductHealthCorner({
 
         <Reveal
           delay={100}
-          className={`min-w-0 text-center lg:text-left ${
-            image ? "" : "lg:col-span-2 lg:mx-auto lg:max-w-2xl"
-          }`}
+          className={[
+            "min-w-0 text-center lg:text-left",
+            imageLeft ? "lg:order-2" : "lg:order-1",
+            hasImage ? "" : "lg:col-span-2 lg:mx-auto lg:max-w-2xl",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           <h2
             id="product-health-corner-heading"

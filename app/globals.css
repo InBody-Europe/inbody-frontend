@@ -28,6 +28,9 @@
     rgba(240, 240, 241, 0.5) 100.33%
   );
 
+  --product-overview-card-aspect: 337.947 / 450;
+  --product-overview-category-heading-min-h: 11.75rem;
+
   --text-h1: 36px;
   --text-h1-lh: 110%;
   --text-h2: 28px;
@@ -50,6 +53,7 @@
     --navbar-pad-y: 1rem;
     --logo-width: 110px;
     --logo-height: 32.2px;
+    --product-overview-card-aspect: 337.947 / 490;
     --text-h1: 42px;
     --text-h2: 32px;
     --text-h3: 24px;
@@ -80,6 +84,7 @@
     --navbar-pad-y: 1.5rem;
     --logo-width: 128px;
     --logo-height: 37.5px;
+    --product-overview-card-aspect: 337.947 / 509.76;
     --text-h1: 52px;
     --text-h2: 40px;
     --text-h3: 32px;
@@ -277,6 +282,28 @@ a.text-mega-item:focus-visible {
   color: #971b2f;
 }
 
+.mega-menu-content {
+  animation: mega-content-in var(--duration-ui) var(--ease-out);
+}
+
+@keyframes mega-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-menu-content {
+    animation: none;
+  }
+}
+
 .text-mega-label {
   color: var(--icon);
   font-size: var(--text-mega-item);
@@ -314,8 +341,63 @@ a.text-mega-item:focus-visible {
   will-change: transform;
 }
 
+.product-overview-hero-gradient {
+  background: linear-gradient(
+    180deg,
+    #b2b4b8 0.02%,
+    rgba(178, 180, 184, 0) 188.47%,
+    rgba(178, 180, 184, 0.26) 229.83%
+  );
+}
+
+.sector-hero-gradient {
+  /* Per-sector tint; background set inline from lib/sector-theme.ts */
+}
+
 .product-intro-band {
   background: var(--product-intro-bg);
+}
+
+.product-overview-category-heading {
+  min-height: var(--product-overview-category-heading-min-h);
+  padding-block: 2.25rem 2rem;
+}
+
+.product-overview-category-grid {
+  padding-top: 0.5rem;
+}
+
+.product-overview-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  aspect-ratio: var(--product-overview-card-aspect);
+  height: auto;
+}
+
+.product-overview-card-copy {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+}
+
+.product-overview-card-media {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  padding-inline: 0.375rem;
+}
+
+@media (min-width: 640px) {
+  .product-overview-card-media {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-overview-card-media {
+    padding-inline: 0.625rem;
+  }
 }
 
 .product-gated-form-panel {
@@ -337,10 +419,14 @@ a.text-mega-item:focus-visible {
 
 .product-feature-title {
   display: -webkit-box;
+  width: 100%;
+  flex-shrink: 0;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  min-height: calc(var(--text-h4) * var(--text-h4-lh) * 2);
+  line-height: var(--text-h4-lh);
+  /* 2-line slot so copy starts aligned across cards (em tracks text-h4 size). */
+  min-height: calc(2 * 1.25em);
   overflow: hidden;
 }
 

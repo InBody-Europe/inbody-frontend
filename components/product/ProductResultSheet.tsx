@@ -21,6 +21,25 @@ export function ProductResultSheet({
     return null;
   }
 
+  // Narrow/tall assets (e.g. BPBIO) blow up in height when stretched to full column width.
+  const isNarrowSheet = image ? image.width / image.height < 0.65 : false;
+
+  const sheetShadow = "shadow-[0_10px_32px_rgba(15,15,15,0.12)]";
+  const mobileSheetClass = [
+    "mx-auto block object-contain",
+    sheetShadow,
+    isNarrowSheet
+      ? "h-auto max-h-[min(28rem,70vh)] w-auto max-w-[min(92%,18rem)]"
+      : "h-auto w-full",
+  ].join(" ");
+  const desktopSheetClass = [
+    "block object-contain object-bottom",
+    sheetShadow,
+    isNarrowSheet
+      ? "ml-auto h-auto max-h-[min(34rem,80vh)] w-auto max-w-[min(100%,22rem)]"
+      : "h-auto w-full",
+  ].join(" ");
+
   const copy = (
     <div className="mx-auto max-w-md lg:mx-0 lg:max-w-xl">
       <h2 id="product-result-sheet-heading" className="text-h2 text-ink">
@@ -55,10 +74,16 @@ export function ProductResultSheet({
     <section
       className={[
         "product-result-sheet relative overflow-x-clip bg-white",
-        // Mobile: room below for the sheet hanging out of the band
-        image ? "pb-16 sm:pb-20" : "pb-10",
-        // Desktop: room above for the sheet sticking out of the band top
-        "lg:pb-0 lg:pt-36 xl:pt-44",
+        image
+          ? isNarrowSheet
+            ? "pb-10 sm:pb-12"
+            : "pb-16 sm:pb-20"
+          : "pb-10",
+        image
+          ? isNarrowSheet
+            ? "lg:pb-0 lg:pt-20 xl:pt-24"
+            : "lg:pb-0 lg:pt-36 xl:pt-44"
+          : "lg:pb-0 lg:pt-36 xl:pt-44",
       ].join(" ")}
       aria-labelledby="product-result-sheet-heading"
     >
@@ -81,7 +106,10 @@ export function ProductResultSheet({
               {/* Mobile / tablet: in-flow sheet, hangs below the band */}
               <Reveal
                 delay={100}
-                className="relative z-20 mx-auto w-[min(92%,22rem)] -mb-16 sm:w-[min(90%,26rem)] sm:-mb-20 lg:hidden"
+                className={[
+                  "relative z-20 mx-auto -mb-16 sm:-mb-20 lg:hidden",
+                  isNarrowSheet ? "w-auto" : "w-[min(92%,22rem)] sm:w-[min(90%,26rem)]",
+                ].join(" ")}
               >
                 <Image
                   src={image.src}
@@ -89,8 +117,8 @@ export function ProductResultSheet({
                   width={image.width}
                   height={image.height}
                   unoptimized
-                  sizes="(max-width: 1023px) 92vw, 26rem"
-                  className="mx-auto block h-auto w-full object-contain shadow-[0_10px_32px_rgba(15,15,15,0.12)]"
+                  sizes={isNarrowSheet ? "18rem" : "(max-width: 1023px) 92vw, 26rem"}
+                  className={mobileSheetClass}
                 />
               </Reveal>
 
@@ -99,15 +127,21 @@ export function ProductResultSheet({
                 delay={100}
                 className="relative z-20 hidden h-full min-h-[1px] w-full lg:block"
               >
-                <div className="absolute bottom-0 right-0 w-[min(100%,42rem)] xl:w-[min(100%,48rem)]">
+                <div
+                  className={
+                    isNarrowSheet
+                      ? "absolute bottom-0 right-0"
+                      : "absolute bottom-0 right-0 w-[min(100%,42rem)] xl:w-[min(100%,48rem)]"
+                  }
+                >
                   <Image
                     src={image.src}
                     alt={image.alt}
                     width={image.width}
                     height={image.height}
                     unoptimized
-                    sizes="48rem"
-                    className="block h-auto w-full object-contain object-bottom shadow-[0_10px_32px_rgba(15,15,15,0.12)]"
+                    sizes={isNarrowSheet ? "22rem" : "48rem"}
+                    className={desktopSheetClass}
                   />
                 </div>
               </Reveal>

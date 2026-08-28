@@ -19,7 +19,19 @@ import {
   type NavItem,
 } from "@/lib/navigation";
 
-function navItemClass(active: boolean) {
+function navItemClass(active: boolean, lightNav = false) {
+  if (lightNav) {
+    return [
+      "group relative inline-flex items-center gap-1.5 whitespace-nowrap text-button text-white",
+      "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+      "hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white",
+      "motion-reduce:transition-none",
+      active ? "text-white" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
   return [
     "group relative inline-flex items-center gap-1.5 whitespace-nowrap text-button text-ink",
     "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
@@ -31,30 +43,38 @@ function navItemClass(active: boolean) {
     .join(" ");
 }
 
+function navIconButtonClass(lightNav = false) {
+  return [
+    "inline-flex size-[44px] items-center justify-center rounded-[4px] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none",
+    lightNav
+      ? "text-white hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      : "text-icon hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+  ].join(" ");
+}
+
+function navContactButtonClass(lightNav = false) {
+  return lightNav
+    ? "max-lg:hidden border-white bg-transparent text-white hover:border-white hover:bg-white hover:text-ink"
+    : "max-lg:hidden";
+}
+
 function NavLabel({
   item,
-  active,
   open,
+  lightNav = false,
 }: {
   item: NavItem;
-  active: boolean;
   open?: boolean;
+  lightNav?: boolean;
 }) {
   return (
     <>
-      <span className="relative">
-        {item.label}
-        <span
-          className={`absolute inset-x-0 -bottom-1 h-px origin-left bg-primary transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
-            active || open ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-          }`}
-        />
-      </span>
+      <span>{item.label}</span>
       {item.hasDropdown ? (
         <ChevronIcon
-          className={`mt-px size-[10px] w-[18px] shrink-0 text-icon transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
-            open ? "rotate-180" : "group-hover:translate-y-px"
-          }`}
+          className={`mt-px size-[10px] w-[18px] shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+            lightNav ? "text-white" : "text-icon"
+          } ${open ? "rotate-180" : "group-hover:translate-y-px"}`}
         />
       ) : null}
     </>
@@ -69,13 +89,37 @@ export function Navbar() {
   const megaId = useId();
   const searchId = useId();
   const searchResultsId = useId();
+  const closeMegaTimerRef = useRef<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaLabel, setMegaLabel] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menuPath, setMenuPath] = useState(pathname);
   const [overHero, setOverHero] = useState(false);
+  const [heroNavStyle, setHeroNavStyle] = useState<"default" | "light">("default");
   const [scrolled, setScrolled] = useState(false);
+
+  function clearCloseMegaTimer() {
+    if (closeMegaTimerRef.current != null) {
+      window.clearTimeout(closeMegaTimerRef.current);
+      closeMegaTimerRef.current = null;
+    }
+  }
+
+  function openMega(label: string) {
+    clearCloseMegaTimer();
+    setMegaLabel(label);
+  }
+
+  function scheduleCloseMega() {
+    clearCloseMegaTimer();
+    closeMegaTimerRef.current = window.setTimeout(() => setMegaLabel(null), 120);
+  }
+
+  function closeMega() {
+    clearCloseMegaTimer();
+    setMegaLabel(null);
+  }
 
   if (pathname !== menuPath) {
     setMenuPath(pathname);
@@ -86,12 +130,14 @@ export function Navbar() {
     setScrolled(false);
   }
 
-  const megaOpen = Boolean(
-    !searchOpen && megaLabel && navigation.some((item) => item.label === megaLabel && item.columns),
+  const activeMega = navigation.find(
+    (item) => item.label === megaLabel && item.columns,
   );
+  const megaOpen = Boolean(!searchOpen && activeMega);
 
   const overlayOpen = megaOpen || searchOpen || menuOpen;
   const transparent = overHero && !scrolled && !overlayOpen;
+  const lightNav = transparent && heroNavStyle === "light";
 
   function closeSearch() {
     setSearchOpen(false);
@@ -99,7 +145,7 @@ export function Navbar() {
   }
 
   function openSearch() {
-    setMegaLabel(null);
+    closeMega();
     setMenuOpen(false);
     setSearchOpen(true);
   }
@@ -133,10 +179,16 @@ export function Navbar() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const syncHero = () => setOverHero(Boolean(root.dataset.heroNav));
+    const syncHero = () => {
+      setOverHero(Boolean(root.dataset.heroNav));
+      setHeroNavStyle(root.dataset.heroNavStyle === "light" ? "light" : "default");
+    };
     syncHero();
     const observer = new MutationObserver(syncHero);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-hero-nav"] });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-hero-nav", "data-hero-nav-style"],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -148,6 +200,10 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    return () => clearCloseMegaTimer();
+  }, []);
+
+  useEffect(() => {
     if (!megaOpen && !searchOpen) return;
 
     const onPointerDown = (event: PointerEvent) => {
@@ -155,7 +211,7 @@ export function Navbar() {
       if (target?.closest("[data-mega], [data-mega-trigger], [data-search], [data-search-trigger]")) {
         return;
       }
-      setMegaLabel(null);
+      closeMega();
       setSearchOpen(false);
       setQuery("");
     };
@@ -167,7 +223,7 @@ export function Navbar() {
         setQuery("");
         return;
       }
-      setMegaLabel(null);
+      closeMega();
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -197,21 +253,17 @@ export function Navbar() {
       if (event.key === "Escape") setMenuOpen(false);
     };
 
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    root.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-
-    return () => {
-      root.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
   return (
     <>
       <header
         ref={headerRef}
+        onMouseLeave={() => {
+          if (megaLabel) scheduleCloseMega();
+        }}
         className={[
           "fixed inset-x-0 top-0 z-50 overflow-visible pt-[env(safe-area-inset-top,0px)]",
           "transition-[background-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)]",
@@ -231,13 +283,19 @@ export function Navbar() {
         >
           <Link
             href="/"
-            className="shrink-0 justify-self-start rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className={`shrink-0 justify-self-start rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-4 ${
+              lightNav ? "focus-visible:outline-white" : "focus-visible:outline-primary"
+            }`}
             onClick={() => {
-              setMegaLabel(null);
+              closeMega();
               closeSearch();
             }}
           >
-            <InBodyLogo className="h-[var(--logo-height)] w-[var(--logo-width)] text-primary" />
+            <InBodyLogo
+              className={`h-[var(--logo-height)] w-[var(--logo-width)] ${
+                lightNav ? "text-white" : "text-primary"
+              }`}
+            />
             <span className="sr-only">InBody home</span>
           </Link>
 
@@ -277,29 +335,51 @@ export function Navbar() {
               {navigation.map((item) => {
                 const active = isItemActive(pathname, item);
                 const open = megaLabel === item.label;
-                const itemMegaId = `${megaId}-${item.label.replace(/\s+/g, "-")}`;
+                const itemMegaId = item.columns ? megaId : undefined;
 
                 return (
-                  <li key={item.label}>
+                  <li
+                    key={item.label}
+                    className="relative"
+                    onMouseEnter={() => {
+                      if (item.columns) openMega(item.label);
+                    }}
+                  >
                     {item.columns ? (
-                      <button
-                        type="button"
-                        className={navItemClass(active || open)}
-                        aria-expanded={open}
-                        aria-controls={itemMegaId}
-                        data-mega-trigger
-                        onClick={() => setMegaLabel(open ? null : item.label)}
-                      >
-                        <NavLabel item={item} active={active} open={open} />
-                      </button>
+                      item.href ? (
+                        <Link
+                          href={item.href}
+                          className={navItemClass(active || open, lightNav)}
+                          aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                          aria-haspopup="true"
+                          aria-expanded={open}
+                          aria-controls={itemMegaId}
+                          data-mega-trigger
+                          onFocus={() => openMega(item.label)}
+                          onClick={closeMega}
+                        >
+                          <NavLabel item={item} open={open} lightNav={lightNav} />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          className={navItemClass(active || open, lightNav)}
+                          aria-expanded={open}
+                          aria-controls={itemMegaId}
+                          data-mega-trigger
+                          onFocus={() => openMega(item.label)}
+                        >
+                          <NavLabel item={item} open={open} lightNav={lightNav} />
+                        </button>
+                      )
                     ) : (
                       <Link
                         href={item.href ?? "/"}
-                        className={navItemClass(active)}
+                        className={navItemClass(active, lightNav)}
                         aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
-                        onClick={() => setMegaLabel(null)}
+                        onClick={closeMega}
                       >
-                        <NavLabel item={item} active={active} />
+                        <NavLabel item={item} lightNav={lightNav} />
                       </Link>
                     )}
                   </li>
@@ -339,7 +419,7 @@ export function Navbar() {
               aria-expanded={searchOpen}
               aria-controls={searchResultsId}
               data-search-trigger
-              className="inline-flex size-[44px] items-center justify-center rounded-[4px] text-icon transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              className={navIconButtonClass(lightNav)}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
             >
               {searchOpen ? (
@@ -349,14 +429,19 @@ export function Navbar() {
               )}
             </button>
 
-            <Button href="/contact" variant="secondary" size="sm" className="max-lg:hidden">
+            <Button
+              href="/contact"
+              variant="secondary"
+              size="sm"
+              className={navContactButtonClass(lightNav)}
+            >
               Contact
             </Button>
 
             {searchOpen ? null : (
               <button
                 type="button"
-                className="inline-flex size-[44px] items-center justify-center rounded-[4px] text-icon transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden motion-reduce:transition-none"
+                className={`${navIconButtonClass(lightNav)} lg:hidden`}
                 aria-expanded={menuOpen}
                 aria-controls={menuId}
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -367,24 +452,24 @@ export function Navbar() {
             )}
           </div>
         </div>
-
-        {navigation
-          .filter((item) => item.columns)
-          .map((item) => (
-            <MegaMenu
-              key={item.label}
-              id={`${megaId}-${item.label.replace(/\s+/g, "-")}`}
-              open={!searchOpen && megaLabel === item.label}
-              columns={item.columns ?? []}
-              pathname={pathname}
-              onNavigate={() => setMegaLabel(null)}
-            />
-          ))}
       </Container>
 
+      <MegaMenu
+        id={megaId}
+        open={megaOpen}
+        activeLabel={activeMega?.label ?? null}
+        columns={activeMega?.columns ?? []}
+        pathname={pathname}
+        onNavigate={closeMega}
+      />
+
       <div className="absolute inset-x-0 top-full z-50 lg:hidden">
-        <SlideDown open={menuOpen} id={menuId} className="border-t border-border bg-white shadow-navbar">
-          <div className="max-h-[calc(100dvh-var(--navbar-height))] overflow-y-auto">
+        <SlideDown
+          open={menuOpen}
+          id={menuId}
+          className={menuOpen ? "bg-white shadow-navbar" : ""}
+        >
+          <div className="max-h-[calc(100dvh-var(--navbar-height))] overflow-y-auto overscroll-y-contain">
             <Container>
               <div
                 className={`transition-[transform,opacity] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none ${

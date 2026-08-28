@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ColumnIcon, ItemIcon, PlaceholderIcon } from "@/components/icons";
+import { Container } from "@/components/Container";
 import { SlideDown } from "@/components/SlideDown";
 import {
   isActivePath,
@@ -129,12 +130,14 @@ function MegaGroup({
 export function MegaMenu({
   id,
   open,
+  activeLabel,
   columns,
   pathname,
   onNavigate,
 }: {
   id: string;
   open: boolean;
+  activeLabel: string | null;
   columns: NavColumn[];
   pathname: string;
   onNavigate: () => void;
@@ -143,30 +146,33 @@ export function MegaMenu({
     <div className="pointer-events-none absolute inset-x-0 top-full z-50 hidden lg:block">
       <SlideDown open={open} id={id}>
         <div
-          className={`pointer-events-auto -mt-px rounded-b-[10px] bg-white px-4 py-6 shadow-mega transition-[transform,opacity] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none xl:px-6 xl:py-8 ${
+          className={`pointer-events-auto -mt-px w-full rounded-b-[20px] bg-white shadow-mega transition-[transform,opacity] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transform-none motion-reduce:transition-none ${
             open ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
           }`}
           data-mega
         >
-          <div
-            className={`grid gap-x-8 gap-y-10 px-2 xl:gap-x-12 ${
-              columns.length === 2 ? "grid-cols-2" : "grid-cols-2 xl:grid-cols-4"
-            }`}
-          >
-            {columns.map((column, index) => (
-              <div key={index} className="flex min-w-0 flex-col gap-10">
-                {column.groups.map((group) => (
-                  <MegaGroup
-                    key={group.heading}
-                    id={id}
-                    group={group}
-                    pathname={pathname}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
+          <Container className="py-6 xl:py-8">
+            <div
+              key={activeLabel ?? "closed"}
+              className={`mega-menu-content grid gap-x-8 gap-y-10 xl:gap-x-12 ${
+                columns.length === 2 ? "grid-cols-2" : "grid-cols-2 xl:grid-cols-4"
+              }`}
+            >
+              {columns.map((column, index) => (
+                <div key={index} className="flex min-w-0 flex-col gap-10">
+                  {column.groups.map((group) => (
+                    <MegaGroup
+                      key={group.heading}
+                      id={id}
+                      group={group}
+                      pathname={pathname}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </Container>
         </div>
       </SlideDown>
     </div>

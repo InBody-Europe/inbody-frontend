@@ -4,7 +4,17 @@ import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import type { ProductIntroData } from "@/lib/graphql/product";
 
-export function ProductIntro({ title, tagline, paragraphs, cta, image }: ProductIntroData) {
+const LARGE_INTRO_IMAGE_SLUGS = new Set(["inbody-fra", "inbody-bwa2-0s"]);
+
+export function ProductIntro({
+  title,
+  tagline,
+  paragraphs,
+  cta,
+  image,
+  productSlug,
+}: ProductIntroData & { productSlug?: string }) {
+  const isLargeIntroImage = productSlug ? LARGE_INTRO_IMAGE_SLUGS.has(productSlug) : false;
   return (
     <section
       className="product-intro relative overflow-x-clip bg-white py-10 sm:py-12 lg:py-20"
@@ -14,15 +24,24 @@ export function ProductIntro({ title, tagline, paragraphs, cta, image }: Product
         <Container className="relative z-10 grid items-center gap-5 sm:gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 xl:gap-12">
           {image ? (
             <Reveal className="relative z-20 min-w-0 justify-self-center lg:justify-self-start">
-              <div className="-mb-2 lg:-my-20 xl:-my-24">
+              <div className={isLargeIntroImage ? "lg:-my-14 xl:-my-16" : "-mb-2 lg:-my-20 xl:-my-24"}>
                 <Image
                   src={image.src}
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
                   unoptimized
-                  sizes="(max-width: 1023px) 55vw, 16rem"
-                  className="mx-auto block h-auto w-full max-w-[12.5rem] object-contain sm:max-w-[14rem] lg:mx-0 lg:max-w-[15rem] xl:max-w-[16.5rem]"
+                  sizes={
+                    isLargeIntroImage
+                      ? "(max-width: 1023px) 75vw, 36vw"
+                      : "(max-width: 1023px) 55vw, 16rem"
+                  }
+                  className={[
+                    "mx-auto block object-contain",
+                    isLargeIntroImage
+                      ? "h-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:mx-0 lg:h-[min(28rem,55vh)] lg:w-auto lg:max-w-none"
+                      : "h-auto w-full max-w-[12.5rem] sm:max-w-[14rem] lg:mx-0 lg:max-w-[15rem] xl:max-w-[16.5rem]",
+                  ].join(" ")}
                 />
               </div>
             </Reveal>

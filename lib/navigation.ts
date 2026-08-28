@@ -102,6 +102,7 @@ export const navigation: NavItem[] = [
   },
   {
     label: "Products",
+    href: "/product-overview",
     hasDropdown: true,
     columns: [
       {
@@ -144,27 +145,27 @@ export const navigation: NavItem[] = [
       {
         groups: [
           group("Health And Wellness", [
-            { label: "Fitness", href: "/applications/fitness" },
-            { label: "Corporate Wellness", href: "/applications/corporate-wellness" },
-            { label: "Pharmacy", href: "/applications/pharmacy" },
-            { label: "Beauty", href: "/applications/beauty" },
-            { label: "Medical", href: "/applications/medical" },
+            { label: "Fitness", href: "/sector/fitness" },
+            { label: "Corporate Wellness", href: "/sector/corporate" },
+            { label: "Pharmacy", href: "/sector/pharmacy" },
+            { label: "Beauty", href: "/sector/beauty" },
+            { label: "Medical", href: "/sector/medical" },
           ], "wellness"),
         ],
       },
       {
         groups: [
           group("Medical and Clinical", [
-            { label: "Bariatrics", href: "/applications/bariatrics" },
-            { label: "Cardiology", href: "/applications/cardiology" },
-            { label: "Diabetes", href: "/applications/diabetes" },
-            { label: "Intensive Care", href: "/applications/intensive-care" },
-            { label: "Frailty and Aging", href: "/applications/frailty-and-aging" },
-            { label: "Pediatrics", href: "/applications/pediatrics" },
-            { label: "Lymphedema", href: "/applications/lymphedema" },
-            { label: "Disease Prevention", href: "/applications/disease-prevention" },
-            { label: "Nephrology", href: "/applications/nephrology" },
-            { label: "Oncology", href: "/applications/oncology" },
+            { label: "Bariatrics", href: "/sector/bariatrics" },
+            { label: "Cardiology", href: "/sector/cardiology" },
+            { label: "Diabetes", href: "/sector/diabetes" },
+            { label: "Intensive Care", href: "/sector/intensive-care" },
+            { label: "Frailty and Aging", href: "/sector/frailty-and-aging" },
+            { label: "Pediatrics", href: "/sector/pediatrics" },
+            { label: "Lymphedema", href: "/sector/lymphedema" },
+            { label: "Disease Prevention", href: "/sector/disease-prevention" },
+            { label: "Nephrology", href: "/sector/nephrology" },
+            { label: "Oncology", href: "/sector/oncology" },
           ], "clinical"),
         ],
       },

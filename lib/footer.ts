@@ -40,11 +40,11 @@ export const footerColumns: FooterGroup[][] = [
     {
       heading: "Sectors",
       links: [
-        { label: "Medical", href: "/applications/medical" },
-        { label: "Fitness", href: "/applications/fitness" },
-        { label: "Beauty", href: "/applications/beauty" },
-        { label: "Corporate", href: "/applications/corporate-wellness" },
-        { label: "Pharmacy", href: "/applications/pharmacy" },
+        { label: "Medical", href: "/sector/medical" },
+        { label: "Fitness", href: "/sector/fitness" },
+        { label: "Beauty", href: "/sector/beauty" },
+        { label: "Corporate", href: "/sector/corporate" },
+        { label: "Pharmacy", href: "/sector/pharmacy" },
       ],
     },
   ],

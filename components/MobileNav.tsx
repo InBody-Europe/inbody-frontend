@@ -5,6 +5,7 @@ import { ChevronIcon, ColumnIcon } from "@/components/icons";
 import { MegaMenuLinks } from "@/components/MegaMenu";
 import { SlideDown } from "@/components/SlideDown";
 import {
+  isActivePath,
   isItemActive,
   navGroups,
   type NavItem,
@@ -59,29 +60,51 @@ export function MobileNav({
 
         return (
           <div key={item.label}>
-            <button
-              type="button"
-              className={`${navItemClass(active)} min-h-11 py-2`}
-              aria-expanded={groupOpen}
-              onClick={() => {
-                setOpenGroup(groupOpen ? null : item.label);
-                setOpenColumn(null);
-              }}
-            >
-              <span className="relative">
-                {item.label}
-                <span
-                  className={`absolute inset-x-0 -bottom-1 h-px origin-left bg-primary transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
-                    active || groupOpen ? "scale-x-100" : "scale-x-0"
+            {item.href ? (
+              <div className="flex min-h-11 items-center gap-1">
+                <Link
+                  href={item.href}
+                  className={`${navItemClass(isActivePath(pathname, item.href))} min-h-11 flex-1 py-2`}
+                  aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                  onClick={onNavigate}
+                >
+                  <span>{item.label}</span>
+                </Link>
+                <button
+                  type="button"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-[4px] text-icon transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                  aria-expanded={groupOpen}
+                  aria-label={`${groupOpen ? "Collapse" : "Expand"} ${item.label} menu`}
+                  onClick={() => {
+                    setOpenGroup(groupOpen ? null : item.label);
+                    setOpenColumn(null);
+                  }}
+                >
+                  <ChevronIcon
+                    className={`size-[10px] w-[18px] shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+                      groupOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={`${navItemClass(active)} min-h-11 py-2`}
+                aria-expanded={groupOpen}
+                onClick={() => {
+                  setOpenGroup(groupOpen ? null : item.label);
+                  setOpenColumn(null);
+                }}
+              >
+                <span>{item.label}</span>
+                <ChevronIcon
+                  className={`size-[10px] w-[18px] shrink-0 text-icon transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
+                    groupOpen ? "rotate-180" : ""
                   }`}
                 />
-              </span>
-              <ChevronIcon
-                className={`size-[10px] w-[18px] shrink-0 text-icon transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none ${
-                  groupOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
+              </button>
+            )}
 
             <SlideDown open={groupOpen}>
               <ul className="flex flex-col gap-1 pb-2 pl-1">

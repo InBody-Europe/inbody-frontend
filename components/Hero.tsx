@@ -101,7 +101,7 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
       <HeroNavTone fill="#67767f" />
       <div className="hero-gradient pointer-events-none absolute" aria-hidden />
 
-      <Container className="relative z-10 flex min-h-[inherit] flex-col lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:grid-rows-1 lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-x-16">
+      <Container className="relative z-10 flex min-h-[inherit] flex-col pt-[calc(var(--navbar-height)+1.25rem)] lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:grid-rows-1 lg:gap-x-8 lg:pt-[var(--navbar-height)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:gap-x-16">
         <div className="hero-copy mx-auto flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center py-8 text-center sm:py-10 lg:mx-0 lg:items-start lg:py-8 lg:text-left">
           <h1
             className="hero-enter hero-heading font-light text-white"
@@ -132,7 +132,7 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
         </div>
 
         {image ? (
-          <div className="relative mt-auto w-full shrink-0 lg:mt-0 lg:h-full lg:min-h-0">
+          <div className="relative mt-auto w-full shrink-0 lg:mt-0 lg:h-full lg:min-h-0 lg:max-h-[calc(100dvh-var(--navbar-height))]">
             <div className="hero-image-enter leading-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex lg:justify-end">
               <Image
                 src={image.src}
@@ -142,7 +142,7 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
                 preload
                 unoptimized
                 sizes="(max-width: 639px) 92vw, (max-width: 1023px) 80vw, 50vw"
-                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[100dvh] lg:w-full lg:max-w-none"
+                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[calc(100dvh-var(--navbar-height)-2.5rem)] lg:w-full lg:max-w-none"
                 style={{
                   // Hero asset has ~17px empty space under the machines.
                   transform: `translateY(${imageLift})`,

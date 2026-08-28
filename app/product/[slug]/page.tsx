@@ -29,9 +29,11 @@ export default async function ProductPage({
   return (
     <>
       <ProductHero {...product.hero} />
-      {product.intro ? <ProductIntro {...product.intro} /> : null}
+      {product.intro ? <ProductIntro {...product.intro} productSlug={slug} /> : null}
       {product.features ? <ProductFeatureGrid {...product.features} /> : null}
-      {product.highlights ? <ProductHighlights {...product.highlights} /> : null}
+      {product.highlights ? (
+        <ProductHighlights {...product.highlights} productSlug={slug} />
+      ) : null}
       {product.parameters ? <ProductParameters {...product.parameters} /> : null}
       {product.healthCorner ? (
         <ProductHealthCorner {...product.healthCorner} />

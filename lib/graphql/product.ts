@@ -118,6 +118,7 @@ const PRODUCT_PAGE_QUERY = /* GraphQL */ `
         healthCornerHeadingStart
         healthCornerHeadingBold
         healthCornerDescription
+        health_corner_image_position
         # Result sheet fields are still registered as snake_case in WPGraphQL.
         resultsheet_heading_start
         resultsheet_heading_highlight
@@ -212,6 +213,7 @@ type ProductPageResponse = {
       healthCornerHeadingStart: string | null;
       healthCornerHeadingBold: string | null;
       healthCornerDescription: string | null;
+      health_corner_image_position: string[] | string | null;
       resultsheet_heading_start: string | null;
       resultsheet_heading_highlight: string | null;
       resultsheet_description: Array<{ paragraph: string | null }> | null;
@@ -287,6 +289,7 @@ export type ProductHealthCornerData = {
   headingBold: string;
   paragraphs: string[];
   image: HeroImage | null;
+  imagePosition: "left" | "right";
 };
 
 export type ProductResultSheetData = {
@@ -513,6 +516,7 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
       content?.healthCornerImage?.node ?? null,
       `${title} Health Corner`,
     );
+    const healthCornerImagePositionRaw = firstSelect(content?.health_corner_image_position);
 
     const healthCorner: ProductHealthCornerData | null =
       healthCornerImage ||
@@ -524,6 +528,8 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
             headingBold: healthCornerHeadingBold,
             paragraphs: healthCornerParagraphs,
             image: healthCornerImage,
+            imagePosition:
+              healthCornerImagePositionRaw === "right" ? "right" : "left",
           }
         : null;
 
