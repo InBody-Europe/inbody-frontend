@@ -1,0 +1,19 @@
+{
+  "projectId": "1f532181-3857-48df-97e5-5138e0bb64eb",
+  "shape": "package",
+  "pkg": "inbody-frontend",
+  "globalName": "InBodyFrontend",
+  "tsconfig": "./tsconfig.json",
+  "srcDir": "components",
+  "cssEntry": ".design-sync/.cache/static/chunks/app.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "overrides": {
+    "Button": { "cardMode": "column" },
+    "MegaMenu": { "cardMode": "single", "viewport": "1100x520" },
+    "SectorStats": { "cardMode": "single", "viewport": "1100x700" },
+    "ProductHealthCorner": { "cardMode": "column" },
+    "ProductParameters": { "cardMode": "column" },
+    "SectorIntro": { "cardMode": "single", "viewport": "900x1000" },
+    "SectorStory": { "cardMode": "single", "viewport": "900x1100" }
+  }
+}

@@ -1,5 +1,5 @@
 export function wordpressOrigin() {
-  const raw = process.env.NEXT_PUBLIC_WORDPRESS_API_URL;
+  const raw = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_WORDPRESS_API_URL : undefined;
   if (!raw) return null;
 
   try {
@@ -10,7 +10,7 @@ export function wordpressOrigin() {
 }
 
 export function wordpressImagePattern() {
-  const raw = process.env.NEXT_PUBLIC_WORDPRESS_API_URL;
+  const raw = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_WORDPRESS_API_URL : undefined;
   if (!raw) return [];
 
   try {
