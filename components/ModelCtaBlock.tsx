@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
-import type { ModelCtaBlockData } from "@/lib/graphql/model-cta";
+import type { ModelCtaBlockData, ModelCtaBlockProps } from "@/lib/graphql/model-cta";
 
 const ROTATE_MS = 6500;
 const EXIT_MS = 600;
@@ -34,7 +35,9 @@ export function ModelCtaBlock({
   headingLineEnd,
   cta,
   products,
-}: ModelCtaBlockData) {
+  background = null,
+  highlightColor,
+}: ModelCtaBlockProps) {
   const reduced = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
@@ -138,11 +141,31 @@ export function ModelCtaBlock({
 
   const heading = (
     <>
-      {headingLineStart}{" "}
-      <span className="font-[700] text-primary">{headingHighlight}</span>
+      {headingLineStart}
+      <HeadingHighlight className="font-[700]">
+        <span
+          className={highlightColor ? undefined : "text-primary"}
+          style={highlightColor ? { color: highlightColor } : undefined}
+        >
+          {headingHighlight}
+        </span>
+      </HeadingHighlight>
       {headingLineEnd ? ` ${headingLineEnd}` : null}
     </>
   );
+
+  const bandStyle = background
+    ? {
+        top: bandTop,
+        backgroundImage: `url(${background.src})`,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+      }
+    : {
+        top: bandTop,
+        background: IDLE_GRADIENT,
+      };
 
   return (
     <section
@@ -152,10 +175,7 @@ export function ModelCtaBlock({
     >
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0"
-        style={{
-          top: bandTop,
-          background: IDLE_GRADIENT,
-        }}
+        style={bandStyle}
         aria-hidden
       />
 

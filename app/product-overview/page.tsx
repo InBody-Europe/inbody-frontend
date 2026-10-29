@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ContactFormBlock } from "@/components/ContactFormBlock";
+import { HeadingHighlight, HeadingWordSpace } from "@/components/HeadingHighlight";
 import { ProductOverviewCategory } from "@/components/product-overview/ProductOverviewCategory";
 import { ProductOverviewHero } from "@/components/product-overview/ProductOverviewHero";
 import { getProductOverviewPage } from "@/lib/graphql/product-overview";
@@ -18,10 +19,10 @@ export default async function ProductOverviewPage() {
           leadSpacing
           heading={
             <>
-              {page.analyzers.headingStart}{" "}
-              <span className="font-[700] text-primary">
+              {page.analyzers.headingStart}
+              <HeadingHighlight className="font-[700] text-primary">
                 {page.analyzers.headingHighlight}
-              </span>
+              </HeadingHighlight>
               {page.analyzers.headingEnd ? ` ${page.analyzers.headingEnd}` : null}
             </>
           }
@@ -35,7 +36,10 @@ export default async function ProductOverviewPage() {
           shortBand
           heading={
             <>
-              <span className="font-[700] text-primary">{page.accessories.heading}</span>{" "}
+              <span className="font-[700] text-primary">
+                {page.accessories.heading}
+                <HeadingWordSpace />
+              </span>
               <span className="font-[300] text-ink">{page.accessories.subheading}</span>
             </>
           }

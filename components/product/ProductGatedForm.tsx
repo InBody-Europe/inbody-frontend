@@ -1,4 +1,5 @@
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { GravityForm } from "@/components/gravity-forms/GravityForm";
 import type { ProductGatedFormData } from "@/lib/graphql/product";
@@ -21,8 +22,10 @@ export function ProductGatedForm({
               id="product-gated-form-heading"
               className="text-center text-h2 text-ink"
             >
-              <span className="!font-[300]">{headingLine1}</span>{" "}
-              <span className="font-[700] text-primary">{headingHighlight}</span>
+              <span className="!font-[300]">{headingLine1}</span>
+              <HeadingHighlight className="font-[700] text-primary">
+                {headingHighlight}
+              </HeadingHighlight>
             </h2>
           </Reveal>
 

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Container } from "@/components/Container";
@@ -58,6 +65,54 @@ function navContactButtonClass(lightNav = false) {
     : "max-lg:hidden";
 }
 
+type HeroNavSnapshot = {
+  overHero: boolean;
+  heroNavStyle: "default" | "light";
+  scrolled: boolean;
+};
+
+const heroNavServerSnapshot: HeroNavSnapshot = {
+  overHero: false,
+  heroNavStyle: "default",
+  scrolled: false,
+};
+
+let heroNavCachedSnapshot: HeroNavSnapshot = heroNavServerSnapshot;
+
+function getHeroNavSnapshot(): HeroNavSnapshot {
+  const root = document.documentElement;
+  const next: HeroNavSnapshot = {
+    overHero: root.dataset.heroNav === "1",
+    heroNavStyle: root.dataset.heroNavStyle === "light" ? "light" : "default",
+    scrolled: window.scrollY > 8,
+  };
+
+  if (
+    next.overHero === heroNavCachedSnapshot.overHero &&
+    next.heroNavStyle === heroNavCachedSnapshot.heroNavStyle &&
+    next.scrolled === heroNavCachedSnapshot.scrolled
+  ) {
+    return heroNavCachedSnapshot;
+  }
+
+  heroNavCachedSnapshot = next;
+  return heroNavCachedSnapshot;
+}
+
+function subscribeHeroNav(onStoreChange: () => void) {
+  const root = document.documentElement;
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ["data-hero-nav", "data-hero-nav-style"],
+  });
+  window.addEventListener("scroll", onStoreChange, { passive: true });
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("scroll", onStoreChange);
+  };
+}
+
 function NavLabel({
   item,
   open,
@@ -95,9 +150,12 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menuPath, setMenuPath] = useState(pathname);
-  const [overHero, setOverHero] = useState(false);
-  const [heroNavStyle, setHeroNavStyle] = useState<"default" | "light">("default");
-  const [scrolled, setScrolled] = useState(false);
+  const [bgTransition, setBgTransition] = useState(false);
+  const heroNav = useSyncExternalStore(
+    subscribeHeroNav,
+    getHeroNavSnapshot,
+    () => heroNavServerSnapshot,
+  );
 
   function clearCloseMegaTimer() {
     if (closeMegaTimerRef.current != null) {
@@ -127,7 +185,6 @@ export function Navbar() {
     setMegaLabel(null);
     setSearchOpen(false);
     setQuery("");
-    setScrolled(false);
   }
 
   const activeMega = navigation.find(
@@ -136,8 +193,9 @@ export function Navbar() {
   const megaOpen = Boolean(!searchOpen && activeMega);
 
   const overlayOpen = megaOpen || searchOpen || menuOpen;
-  const transparent = overHero && !scrolled && !overlayOpen;
-  const lightNav = transparent && heroNavStyle === "light";
+  const transparent = heroNav.overHero && !heroNav.scrolled && !overlayOpen;
+  const lightNav = transparent && heroNav.heroNavStyle === "light";
+  const navbarSolid = !transparent;
 
   function closeSearch() {
     setSearchOpen(false);
@@ -177,27 +235,27 @@ export function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    const syncHero = () => {
-      setOverHero(Boolean(root.dataset.heroNav));
-      setHeroNavStyle(root.dataset.heroNavStyle === "light" ? "light" : "default");
-    };
-    syncHero();
-    const observer = new MutationObserver(syncHero);
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["data-hero-nav", "data-hero-nav-style"],
-    });
-    return () => observer.disconnect();
-  }, []);
+    if (heroNav.overHero && !navbarSolid) {
+      delete root.dataset.navbarSolid;
+    } else if (heroNav.overHero) {
+      root.dataset.navbarSolid = "";
+    } else {
+      delete root.dataset.navbarSolid;
+    }
+  }, [heroNav.overHero, navbarSolid]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    delete root.dataset.navbarTransition;
+    setBgTransition(false);
+    const raf = window.requestAnimationFrame(() => {
+      root.dataset.navbarTransition = "";
+      setBgTransition(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [pathname]);
 
   useEffect(() => {
     return () => clearCloseMegaTimer();
@@ -261,13 +319,15 @@ export function Navbar() {
     <>
       <header
         ref={headerRef}
+        data-site-navbar
         onMouseLeave={() => {
           if (megaLabel) scheduleCloseMega();
         }}
         className={[
           "fixed inset-x-0 top-0 z-50 overflow-visible pt-[env(safe-area-inset-top,0px)]",
-          "transition-[background-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)]",
-          "motion-reduce:transition-none",
+          bgTransition
+            ? "transition-[background-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transition-none"
+            : "",
           transparent ? "bg-transparent shadow-none" : "bg-white",
           !transparent && (megaOpen || searchOpen) ? "shadow-none" : "",
           !transparent && !(megaOpen || searchOpen) ? "shadow-navbar" : "",

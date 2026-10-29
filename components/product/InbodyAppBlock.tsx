@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import type { InbodyAppBlockData } from "@/lib/graphql/product-global-blocks";
 
@@ -30,9 +31,10 @@ export function InbodyAppBlock({
               {headingStart ? (
                 <span className="!font-[300]">{headingStart}</span>
               ) : null}
-              {headingStart && headingHighlight ? " " : null}
               {headingHighlight ? (
-                <span className="font-[700] text-primary">{headingHighlight}</span>
+                <HeadingHighlight className="font-[700] text-primary">
+                  {headingHighlight}
+                </HeadingHighlight>
               ) : null}
             </h2>
 

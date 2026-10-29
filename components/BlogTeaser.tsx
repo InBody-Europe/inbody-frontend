@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/Container";
+import { HeadingWordSpace } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { SectorUpIcon } from "@/components/icons";
 import type { BlogTeaserPost, HomepageBlogTeaser } from "@/lib/graphql/blog-teaser";
@@ -54,7 +55,10 @@ export function BlogTeaser({
       <Container>
         <Reveal className="mx-auto max-w-4xl text-center">
           <h2 id="blog-teaser-heading" className="text-h2">
-            <span className="text-primary">InBody</span>{" "}
+            <span className="text-primary">
+              InBody
+              <HeadingWordSpace />
+            </span>
             <span className="font-[300] text-ink">{heading}</span>
           </h2>
 

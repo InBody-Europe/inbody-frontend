@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributeAnchorTarget, ReactNode } from "react";
 import Link from "next/link";
 
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "light";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
@@ -9,6 +9,9 @@ const variantClass: Record<Variant, string> = {
     "border-primary bg-primary text-white hover:bg-white hover:text-primary",
   secondary:
     "border-primary bg-transparent text-primary hover:bg-primary hover:text-white",
+  /** White fill + red text — for heroes with light/white copy. */
+  light:
+    "border-primary bg-white text-primary hover:bg-primary hover:text-white",
 };
 
 const sizeClass: Record<Size, string> = {

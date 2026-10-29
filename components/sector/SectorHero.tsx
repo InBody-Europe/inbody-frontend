@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/Container";
+import { SplitHeadingFlow } from "@/components/HeadingHighlight";
 import { HeroNavTone } from "@/components/HeroNavTone";
 import { Button } from "@/components/ui/Button";
 import type { SectorHeroData } from "@/lib/graphql/sector";
@@ -21,12 +22,14 @@ export function SectorHero({
 
   const lineClass =
     theme.textTone === "white"
-      ? "text-h1 !font-normal text-white"
-      : "text-h1 !font-normal text-ink";
-  const highlightClass =
-    theme.textTone === "white"
-      ? "text-h1 !font-[700] text-white"
-      : "text-h1 !font-[700] text-primary";
+      ? "text-h1 !font-[300] text-white"
+      : "text-h1 !font-[300] text-ink";
+  const highlightClass = "text-h1 !font-[700]";
+  // White heroes: highlight is white unless heroHighlightAccent keeps InBody red.
+  const highlightStyle =
+    theme.textTone === "white" && !theme.heroHighlightAccent
+      ? { color: "#ffffff" }
+      : { color: theme.accentColor };
 
   return (
     <section
@@ -36,42 +39,55 @@ export function SectorHero({
       <HeroNavTone fill={theme.navTone} navStyle={theme.heroNavStyle} />
 
       {image ? (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          unoptimized
-          preload
-          sizes="100vw"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+        <div className="hero-bg-enter absolute inset-0" aria-hidden>
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            unoptimized
+            preload
+            sizes="100vw"
+            className="pointer-events-none h-full w-full object-cover"
+          />
+        </div>
       ) : null}
 
       <div
-        className="sector-hero-gradient pointer-events-none absolute inset-0"
-        style={{ background: theme.gradient }}
+        className="sector-hero-gradient hero-gradient-enter pointer-events-none absolute inset-0"
+        style={{
+          background: theme.gradient,
+          opacity: theme.heroOverlayOpacity ?? 1,
+        }}
         aria-hidden
       />
 
-      <Container className="relative z-10 flex min-h-[650px] flex-col items-start justify-center pt-[var(--navbar-height)] pb-20 text-left sm:pb-24 lg:pb-28">
+      <Container className="relative z-10 flex min-h-[650px] flex-col items-center justify-center pt-[var(--navbar-height)] pb-20 text-center sm:pb-24 lg:items-start lg:pb-28 lg:text-left">
         <h1
           id="sector-hero-heading"
-          className="hero-enter max-w-3xl"
+          className="mx-auto max-w-4xl text-balance leading-[1.08] lg:mx-0"
           aria-label={headingLabel || undefined}
         >
-          {headingLine1 ? (
-            <span className={`block ${lineClass}`}>{headingLine1}</span>
-          ) : null}
-          {headingHighlight ? (
-            <span className={`mt-2 block sm:mt-3 ${highlightClass}`}>
-              {headingHighlight}
-            </span>
+          {headingLine1 || headingHighlight ? (
+            <SplitHeadingFlow
+              line1={headingLine1 ?? ""}
+              highlight={headingHighlight}
+              lineClassName={lineClass}
+              highlightClassName={highlightClass}
+              highlightStyle={highlightStyle}
+              lineWrapperClassName="hero-enter"
+              highlightWrapperClassName="hero-enter hero-enter-delay-1"
+            />
           ) : null}
         </h1>
 
         {cta ? (
-          <div className="hero-enter hero-enter-delay-2 mt-6 sm:mt-8">
-            <Button href={cta.url} target={cta.target} size="lg">
+          <div className="hero-enter hero-enter-delay-3 mt-6 flex justify-center sm:mt-8 lg:justify-start">
+            <Button
+              href={cta.url}
+              target={cta.target}
+              size="lg"
+              variant={theme.textTone === "white" ? "light" : "primary"}
+            >
               {cta.title}
             </Button>
           </div>

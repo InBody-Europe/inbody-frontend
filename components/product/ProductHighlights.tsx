@@ -82,11 +82,9 @@ function HighlightRow({
                 imageLeft ? "lg:order-1" : "lg:order-2",
               ].join(" ")}
             >
-              {/*
-                Desktop: height follows the text column; image fills band + overhang.
-                Width is free (no max-w cap) so wide assets stay as tall as tall ones.
-                BWA clamp (highlight 1) is a wide photo — keep it column-bound instead.
-              */}
+              {
+
+              }
               <div
                 className={
                   isBwaClampHighlight

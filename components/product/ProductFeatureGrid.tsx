@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import type { ProductFeatureGridData } from "@/lib/graphql/product";
 
@@ -21,8 +22,10 @@ export function ProductFeatureGrid({
             id="product-features-heading"
             className="text-center text-h2 text-ink"
           >
-            <span className="!font-[300]">{headingLineStart}</span>{" "}
-            <span className="font-[700] text-primary">{headingHighlight}</span>
+            <span className="!font-[300]">{headingLineStart}</span>
+            <HeadingHighlight className="font-[700] text-primary">
+              {headingHighlight}
+            </HeadingHighlight>
           </h2>
         </Reveal>
 

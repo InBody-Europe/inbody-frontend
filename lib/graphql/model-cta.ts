@@ -24,6 +24,13 @@ export type ModelCtaBlockData = {
   products: ModelCtaProduct[];
 };
 
+export type ModelCtaBlockProps = ModelCtaBlockData & {
+  /** Optional band background (sector Device CTA). Homepage uses the idle gradient. */
+  background?: { src: string; alt?: string } | null;
+  /** Optional heading highlight color. Defaults to brand primary. */
+  highlightColor?: string;
+};
+
 type ModelCtaFields = {
   headingLineStart: string | null;
   headingHighlight: string | null;

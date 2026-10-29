@@ -1,4 +1,5 @@
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { ProductImageMagnifier } from "@/components/product/ProductImageMagnifier";
 import type {
@@ -71,8 +72,10 @@ export function ProductParameters({
             id="product-parameters-heading"
             className="text-center text-h2 text-ink"
           >
-            <span className="!font-[300]">{headingStart}</span>{" "}
-            <span className="font-[700] text-primary">{headingHighlight}</span>
+            <span className="!font-[300]">{headingStart}</span>
+            <HeadingHighlight className="font-[700] text-primary">
+              {headingHighlight}
+            </HeadingHighlight>
           </h2>
         </Reveal>
 

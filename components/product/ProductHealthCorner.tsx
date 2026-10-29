@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import type { ProductHealthCornerData } from "@/lib/graphql/product";
 
@@ -59,9 +60,10 @@ export function ProductHealthCorner({
             {headingStart ? (
               <span className="!font-[300]">{headingStart}</span>
             ) : null}
-            {headingStart && headingBold ? " " : null}
             {headingBold ? (
-              <span className="font-[700] text-primary">{headingBold}</span>
+              <HeadingHighlight className="font-[700] text-primary">
+                {headingBold}
+              </HeadingHighlight>
             ) : null}
           </h2>
 

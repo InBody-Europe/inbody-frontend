@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/Container";
+import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import type { ProductResultSheetData } from "@/lib/graphql/product";
@@ -44,9 +45,10 @@ export function ProductResultSheet({
     <div className="mx-auto max-w-md lg:mx-0 lg:max-w-xl">
       <h2 id="product-result-sheet-heading" className="text-h2 text-ink">
         {headingStart ? <span className="!font-[300]">{headingStart}</span> : null}
-        {headingStart && headingHighlight ? " " : null}
         {headingHighlight ? (
-          <span className="font-[700] text-primary">{headingHighlight}</span>
+          <HeadingHighlight className="font-[700] text-primary">
+            {headingHighlight}
+          </HeadingHighlight>
         ) : null}
       </h2>
 
