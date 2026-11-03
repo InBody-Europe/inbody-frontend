@@ -39,7 +39,7 @@ export function AboutHero({ heading, image }: AboutHeroProps) {
         aria-hidden
       />
 
-      <Container className="relative z-10 flex min-h-[650px] flex-col items-start justify-center pt-[var(--navbar-height)] pb-20 text-left sm:pb-24 lg:pb-28">
+      <Container className="relative z-10 flex min-h-[650px] flex-col items-center justify-center pt-[var(--navbar-height)] pb-20 text-center sm:pb-24 lg:items-start lg:pb-28 lg:text-left">
         {heading.start || heading.highlight || heading.end ? (
           <AboutInlineHeading
             as="h1"

@@ -4,18 +4,36 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AboutInlineHeading } from "@/components/about/AboutInlineHeading";
 import { Container } from "@/components/Container";
 import { HeadingWordSpace } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { SectorUpIcon } from "@/components/icons";
-import type { BlogTeaserPost, HomepageBlogTeaser } from "@/lib/graphql/blog-teaser";
+import type { BlogTeaserPost } from "@/lib/graphql/blog-teaser";
+import type { HeadingParts } from "@/lib/text";
+
+export type BlogTeaserProps = {
+  posts: BlogTeaserPost[];
+  /** Homepage: trailing words after the InBody brand prefix. */
+  heading?: string;
+  /** Homepage: bold line under the h2. */
+  subheading?: string;
+  /** Homepage: optional body copy under the subheading. */
+  description?: string;
+  /**
+   * Optional 3-part title (Body Composition). When set, replaces the homepage
+   * InBody + heading + subheading + description block.
+   */
+  titleParts?: HeadingParts;
+};
 
 export function BlogTeaser({
-  heading,
-  subheading,
-  description,
+  heading = "",
+  subheading = "",
+  description = "",
   posts,
-}: HomepageBlogTeaser) {
+  titleParts,
+}: BlogTeaserProps) {
   const [visibleCount, setVisibleCount] = useState(1);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -37,6 +55,11 @@ export function BlogTeaser({
     return () => window.removeEventListener("resize", updateVisibleCount);
   }, []);
 
+  if (posts.length === 0) return null;
+
+  const useTitleParts = Boolean(
+    titleParts?.start || titleParts?.highlight || titleParts?.end,
+  );
   const maxStartIndex = Math.max(0, posts.length - visibleCount);
   const currentIndex = Math.min(activeIndex, maxStartIndex);
   const pageCount = maxStartIndex + 1;
@@ -54,27 +77,42 @@ export function BlogTeaser({
     <section className="bg-white py-16 sm:py-20 lg:py-24" aria-labelledby="blog-teaser-heading">
       <Container>
         <Reveal className="mx-auto max-w-4xl text-center">
-          <h2 id="blog-teaser-heading" className="text-h2">
-            <span className="text-primary">
-              InBody
-              <HeadingWordSpace />
-            </span>
-            <span className="font-[300] text-ink">{heading}</span>
-          </h2>
+          {useTitleParts && titleParts ? (
+            <AboutInlineHeading
+              as="h2"
+              id="blog-teaser-heading"
+              parts={titleParts}
+              className="text-balance text-h2"
+            />
+          ) : (
+            <>
+              <h2 id="blog-teaser-heading" className="text-h2">
+                <span className="text-primary">
+                  InBody
+                  <HeadingWordSpace />
+                </span>
+                <span className="font-[300] text-ink">{heading}</span>
+              </h2>
 
-          <h3 className="mt-4 text-body !font-[700] text-ink sm:mt-5">{subheading}</h3>
+              {subheading ? (
+                <h3 className="mt-4 text-body !font-[700] text-ink sm:mt-5">
+                  {subheading}
+                </h3>
+              ) : null}
 
-          {description ? (
-            <div className="mx-auto mt-4 max-w-3xl space-y-4 text-body text-ink-muted sm:mt-5">
-              {description
-                .split(/\n+/)
-                .map((paragraph) => paragraph.trim())
-                .filter(Boolean)
-                .map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-            </div>
-          ) : null}
+              {description ? (
+                <div className="mx-auto mt-4 max-w-3xl space-y-4 text-body text-ink-muted sm:mt-5">
+                  {description
+                    .split(/\n+/)
+                    .map((paragraph) => paragraph.trim())
+                    .filter(Boolean)
+                    .map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                </div>
+              ) : null}
+            </>
+          )}
         </Reveal>
 
         <div className="mt-12 lg:hidden">

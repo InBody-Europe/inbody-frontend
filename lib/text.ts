@@ -39,6 +39,19 @@ export function splitParagraphs(value: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+/**
+ * One item per line (bullet lists from CMS). Split on newlines, trim,
+ * decode entities, drop empties.
+ */
+export function splitLines(value: string | null | undefined): string[] {
+  if (!value) return [];
+
+  return value
+    .split(/\r?\n/)
+    .map((line) => cleanText(line))
+    .filter(Boolean);
+}
+
 export type HeadingParts = {
   start: string | null;
   highlight: string | null;

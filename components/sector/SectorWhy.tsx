@@ -2,12 +2,12 @@
 
 // Sector "Why InBody" cards — BlogTeaser-style carousel when more than fit.
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { Container } from "@/components/Container";
 import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { SectorUpIcon } from "@/components/icons";
-import type { SectorWhyCard, SectorWhyData } from "@/lib/graphql/sector";
+import { WhyCard } from "@/components/shared/WhyCard";
+import type { SectorWhyData } from "@/lib/graphql/sector";
 import { getSectorTheme } from "@/lib/sector-theme";
 
 type SectorWhyProps = SectorWhyData & {
@@ -146,32 +146,5 @@ export function SectorWhy({ slug, heading, headingHighlight, cards }: SectorWhyP
         ) : null}
       </Container>
     </section>
-  );
-}
-
-function WhyCard({ card }: { card: SectorWhyCard }) {
-  return (
-    <article className="sector-why-card relative flex h-full flex-col items-center px-4 pb-7 pt-[calc(4.2045rem+1.25rem)] text-center sm:px-5 sm:pb-8">
-      {card.icon ? (
-        <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
-          <Image
-            src={card.icon.src}
-            alt={card.icon.alt}
-            width={135}
-            height={135}
-            unoptimized
-            className="size-[8.409rem] object-contain"
-          />
-        </div>
-      ) : null}
-
-      <h3 className="sector-why-card-title text-h4 font-bold text-ink">
-        {card.title || "\u00A0"}
-      </h3>
-
-      {card.description ? (
-        <p className="mt-4 text-body text-ink sm:mt-5">{card.description}</p>
-      ) : null}
-    </article>
   );
 }

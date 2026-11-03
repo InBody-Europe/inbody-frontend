@@ -130,6 +130,7 @@ export const navigation: NavItem[] = [
   },
   {
     label: "Applications",
+    href: "/sector",
     hasDropdown: true,
     columns: [
       {

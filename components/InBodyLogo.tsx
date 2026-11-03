@@ -1,9 +1,9 @@
-type InBodyLogoProps = {
-  className?: string;
-};
+import type { SVGProps } from "react";
+
+type InBodyLogoProps = SVGProps<SVGSVGElement>;
 
 /** Wordmark; color via `currentColor` / text-* utilities. */
-export function InBodyLogo({ className }: InBodyLogoProps) {
+export function InBodyLogo({ className, ...props }: InBodyLogoProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -11,6 +11,7 @@ export function InBodyLogo({ className }: InBodyLogoProps) {
       fill="none"
       aria-hidden
       className={className}
+      {...props}
     >
       <path
         d="M133.037 12.8174C130.718 17.0835 128.399 21.3497 126.086 25.6223C123.779 21.3561 121.473 17.09 119.166 12.8174H112.222C115.7 19.2455 119.179 25.68 122.657 32.1081C121.722 33.93 120.195 35.2067 117.988 35.2067H116.199V40.9997H119.235C121.074 40.9997 122.769 40.3902 124.16 39.3702C124.297 39.2675 124.434 39.1649 124.571 39.0558C124.596 39.0366 124.627 39.0109 124.652 38.9917C126.84 37.1569 128.455 34.1161 128.455 34.1161C132.307 27.0208 136.16 19.9191 140.006 12.8238H133.043L133.037 12.8174Z"

@@ -19,6 +19,8 @@
   --duration-fast: 160ms;
   --duration-ui: 200ms;
   --duration-button: 300ms;
+  /* Transparent ↔ solid navbar (scroll over hero). */
+  --duration-navbar: 480ms;
   --button-radius: 5px;
 
   --product-intro-bg: linear-gradient(
@@ -26,6 +28,14 @@
     rgba(240, 240, 241, 0.5) 0%,
     #f7f7f8 49.84%,
     rgba(240, 240, 241, 0.5) 100.33%
+  );
+
+  /* Stops above 100% intentionally fade grey slowly toward the bottom. */
+  --bc-hero-gradient: linear-gradient(
+    180deg,
+    #b2b4b8 2.48%,
+    rgba(255, 255, 255, 0) 127.48%,
+    rgba(255, 255, 255, 0.26) 177.86%
   );
 
   --product-overview-card-aspect: 337.947 / 450;
@@ -186,8 +196,29 @@ html[data-hero-nav]:not([data-navbar-solid]) [data-site-navbar] {
   box-shadow: none;
 }
 
+html[data-hero-nav][data-navbar-transition] [data-site-navbar] {
+  transition:
+    background-color var(--duration-navbar) var(--ease-out),
+    box-shadow var(--duration-navbar) var(--ease-out);
+}
+
 html[data-hero-nav]:not([data-navbar-transition]) [data-site-navbar] {
   transition: none;
+}
+
+/* Tone-flipping chrome (logo, links, icons) — keep hover snappy via shorter utilities where needed. */
+html[data-hero-nav][data-navbar-transition] [data-site-navbar] [data-nav-tone] {
+  transition:
+    color var(--duration-navbar) var(--ease-out),
+    background-color var(--duration-navbar) var(--ease-out),
+    border-color var(--duration-navbar) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-hero-nav][data-navbar-transition] [data-site-navbar],
+  html[data-hero-nav][data-navbar-transition] [data-site-navbar] [data-nav-tone] {
+    transition: none;
+  }
 }
 
 .site-container {
@@ -436,6 +467,26 @@ a.text-mega-item:focus-visible {
     180deg,
     #b2b4b8 21.01%,
     rgba(255, 255, 255, 0) 85.33%
+  );
+}
+
+/* Sector overview hero: angled vignette, then vertical wash on top. */
+.sector-overview-hero-gradient-base {
+  opacity: 0.88;
+  background: linear-gradient(
+    85deg,
+    #1f1c1c 0.94%,
+    rgba(255, 255, 255, 0) 60.65%,
+    #1f1c1c 130.75%
+  );
+}
+
+.sector-overview-hero-gradient-top {
+  background: linear-gradient(
+    180deg,
+    rgba(31, 28, 28, 0.81) -20.12%,
+    rgba(71, 71, 69, 0.3) 32.38%,
+    rgba(31, 28, 28, 0.83) 99.99%
   );
 }
 
@@ -1036,7 +1087,7 @@ a.text-mega-item:focus-visible {
 .model-cta-product {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(28%, 0, 0) scale(0.96);
+  transform: translate3d(28%, 0, 0);
   transition:
     opacity 700ms var(--ease-out),
     transform 700ms var(--ease-out);
@@ -1046,14 +1097,14 @@ a.text-mega-item:focus-visible {
 .model-cta-product.is-active {
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   z-index: 2;
 }
 
 .model-cta-product.is-leaving {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(-12%, 0, 0) scale(0.94);
+  transform: translate3d(0, 18%, 0);
   z-index: 1;
   transition:
     opacity 600ms var(--ease-out),
@@ -1063,7 +1114,7 @@ a.text-mega-item:focus-visible {
 .model-cta-product.is-incoming {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(32%, 0, 0) scale(0.96);
+  transform: translate3d(32%, 0, 0);
   z-index: 3;
   transition: none;
 }
@@ -1071,7 +1122,7 @@ a.text-mega-item:focus-visible {
 .model-cta-product.is-incoming.is-in {
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   transition:
     opacity 700ms var(--ease-out),
     transform 700ms var(--ease-out);

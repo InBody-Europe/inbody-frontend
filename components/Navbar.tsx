@@ -30,9 +30,7 @@ function navItemClass(active: boolean, lightNav = false) {
   if (lightNav) {
     return [
       "group relative inline-flex items-center gap-1.5 whitespace-nowrap text-button text-white",
-      "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
       "hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white",
-      "motion-reduce:transition-none",
       active ? "text-white" : "",
     ]
       .filter(Boolean)
@@ -41,9 +39,7 @@ function navItemClass(active: boolean, lightNav = false) {
 
   return [
     "group relative inline-flex items-center gap-1.5 whitespace-nowrap text-button text-ink",
-    "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
     "hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary",
-    "motion-reduce:transition-none",
     active ? "text-primary" : "",
   ]
     .filter(Boolean)
@@ -52,12 +48,15 @@ function navItemClass(active: boolean, lightNav = false) {
 
 function navIconButtonClass(lightNav = false) {
   return [
-    "inline-flex size-[44px] items-center justify-center rounded-[4px] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] motion-reduce:transition-none",
+    "inline-flex size-[44px] items-center justify-center rounded-[4px]",
     lightNav
       ? "text-white hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       : "text-icon hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
   ].join(" ");
 }
+
+/** Marks nodes whose color should ease with the solid ↔ transparent navbar. */
+const navToneProps = { "data-nav-tone": "" } as const;
 
 function navContactButtonClass(lightNav = false) {
   return lightNav
@@ -150,7 +149,6 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menuPath, setMenuPath] = useState(pathname);
-  const [bgTransition, setBgTransition] = useState(false);
   const heroNav = useSyncExternalStore(
     subscribeHeroNav,
     getHeroNavSnapshot,
@@ -246,13 +244,12 @@ export function Navbar() {
     }
   }, [heroNav.overHero, navbarSolid]);
 
+  // Skip transitions on route change (avoids white flash), then enable for scroll.
   useLayoutEffect(() => {
     const root = document.documentElement;
     delete root.dataset.navbarTransition;
-    setBgTransition(false);
     const raf = window.requestAnimationFrame(() => {
       root.dataset.navbarTransition = "";
-      setBgTransition(true);
     });
     return () => window.cancelAnimationFrame(raf);
   }, [pathname]);
@@ -325,9 +322,6 @@ export function Navbar() {
         }}
         className={[
           "fixed inset-x-0 top-0 z-50 overflow-visible pt-[env(safe-area-inset-top,0px)]",
-          bgTransition
-            ? "transition-[background-color,box-shadow] duration-[var(--duration-ui)] ease-[var(--ease-out)] motion-reduce:transition-none"
-            : "",
           transparent ? "bg-transparent shadow-none" : "bg-white",
           !transparent && (megaOpen || searchOpen) ? "shadow-none" : "",
           !transparent && !(megaOpen || searchOpen) ? "shadow-navbar" : "",
@@ -352,6 +346,7 @@ export function Navbar() {
             }}
           >
             <InBodyLogo
+              {...navToneProps}
               className={`h-[var(--logo-height)] w-[var(--logo-width)] ${
                 lightNav ? "text-white" : "text-primary"
               }`}
@@ -415,6 +410,7 @@ export function Navbar() {
                           aria-expanded={open}
                           aria-controls={itemMegaId}
                           data-mega-trigger
+                          {...navToneProps}
                           onFocus={() => openMega(item.label)}
                           onClick={closeMega}
                         >
@@ -427,6 +423,7 @@ export function Navbar() {
                           aria-expanded={open}
                           aria-controls={itemMegaId}
                           data-mega-trigger
+                          {...navToneProps}
                           onFocus={() => openMega(item.label)}
                         >
                           <NavLabel item={item} open={open} lightNav={lightNav} />
@@ -437,6 +434,7 @@ export function Navbar() {
                         href={item.href ?? "/"}
                         className={navItemClass(active, lightNav)}
                         aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                        {...navToneProps}
                         onClick={closeMega}
                       >
                         <NavLabel item={item} lightNav={lightNav} />
@@ -479,6 +477,7 @@ export function Navbar() {
               aria-expanded={searchOpen}
               aria-controls={searchResultsId}
               data-search-trigger
+              {...navToneProps}
               className={navIconButtonClass(lightNav)}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
             >
@@ -505,6 +504,7 @@ export function Navbar() {
                 aria-expanded={menuOpen}
                 aria-controls={menuId}
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
+                {...navToneProps}
                 onClick={() => setMenuOpen((open) => !open)}
               >
                 {menuOpen ? <CloseIcon className="size-[26px]" /> : <MenuIcon className="size-[26px]" />}
