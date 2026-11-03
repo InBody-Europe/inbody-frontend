@@ -111,7 +111,12 @@ export function SectorApplicationsMenu({
           >
             <span className="!font-[300]">InBody</span>
             <HeadingHighlight className="font-[700]">
-              <span style={{ color: theme.accentColor }}>Applications</span>
+              <span
+                className="transition-colors duration-[var(--duration-button)] ease-[var(--ease-out)]"
+                style={{ color: theme.accentColor }}
+              >
+                Applications
+              </span>
             </HeadingHighlight>
           </h2>
         </Reveal>
@@ -156,11 +161,13 @@ export function SectorApplicationsMenu({
                     key={item.uri}
                     href={item.uri}
                     className={[
-                      "shrink-0 rounded-[5px] border px-4 py-2 text-body transition-[color,background,border-color] duration-[var(--duration-button)] ease-[var(--ease-button)]",
+                      "sector-applications-chip shrink-0 rounded-[5px] border px-4 py-2 text-body",
+                      "transition-[color,background,border-color,transform,box-shadow] duration-[var(--duration-button)] ease-[var(--ease-button)]",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      "hover:-translate-y-px active:translate-y-0 motion-reduce:transform-none",
                       active
-                        ? "border-transparent font-[700]"
-                        : "border-border bg-white font-[300] text-[#474745] hover:border-ink/30",
+                        ? "is-active border-transparent font-[700] shadow-[0_1px_8px_rgb(15_15_15_/_0.08)]"
+                        : "border-border bg-white font-[300] text-[#474745] hover:border-ink/30 hover:shadow-[0_1px_6px_rgb(15_15_15_/_0.06)]",
                     ].join(" ")}
                     style={
                       active

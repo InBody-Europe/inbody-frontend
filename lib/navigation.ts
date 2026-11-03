@@ -32,6 +32,7 @@ function group(heading: string, links: NavLink[], icon?: NavGroup["icon"]): NavG
 export const navigation: NavItem[] = [
   {
     label: "About Us",
+    href: "/about-us",
     hasDropdown: true,
     columns: [
       {
@@ -40,12 +41,10 @@ export const navigation: NavItem[] = [
             "Company",
             [
               { label: "About Us", href: "/about-us" },
-              { label: "Events", href: "/events" },
               { label: "Testing Location:" },
               { label: "Find a location", href: "/find-a-location", indent: true, icon: "arrow" },
               { label: "Register a location", href: "/register-a-location", indent: true, icon: "arrow" },
-              { label: "How to Order", href: "/how-to-order" },
-              { label: "Job Openings", href: "/job-openings" },
+              { label: "Job Openings", href: "https://career.inbody.com/" },
               { label: "Contact Us", href: "/contact" },
             ],
             "company",
@@ -57,11 +56,8 @@ export const navigation: NavItem[] = [
           group(
             "Support",
             [
-              { label: "Support Centre", href: "/support" },
               { label: "FAQ", href: "/faq" },
-              { label: "InBody Data Integration", href: "/data-integration" },
-              { label: "Safety and Sanitation Tips", href: "/safety-and-sanitation" },
-              { label: "InBody Academy", href: "/academy" },
+              { label: "InBody Academy", href: "https://academyeu.inbody.com/" },
             ],
             "support",
           ),
@@ -74,9 +70,6 @@ export const navigation: NavItem[] = [
             [
               { label: "What is Body Composition?", href: "/body-composition" },
               { label: "InBody Technology", href: "/technology" },
-              { label: "How to make money with InBody", href: "/how-to-make-money", icon: "download" },
-              { label: "Result Sheet Interpretation Guide", href: "/result-sheet", icon: "download" },
-              { label: "InBody and the Immune System", href: "/immune-system", icon: "download" },
             ],
             "howItWorks",
           ),
@@ -128,11 +121,8 @@ export const navigation: NavItem[] = [
           group("Blood Pressure Monitors", [
             { label: "InBody BPBIO 750", href: "/product/inbody-bpbio-750" },
           ], "bloodPressure"),
-          group("Software Solutions", [
-            { label: "InBody Data Integration", href: "/data-integration" },
-          ], "software"),
           group("InBody Academy", [
-            { label: "Online Course Registration", href: "/academy/register" },
+            { label: "Online Course Registration", href: "https://academyeu.inbody.com/" },
           ], "academy"),
         ],
       },
@@ -150,6 +140,7 @@ export const navigation: NavItem[] = [
             { label: "Pharmacy", href: "/sector/pharmacy" },
             { label: "Beauty", href: "/sector/beauty" },
             { label: "Medical", href: "/sector/medical" },
+            { label: "Physiotherapy", href: "/sector/physiotherapy" },
           ], "wellness"),
         ],
       },

@@ -62,43 +62,47 @@ export async function WorldwideNetwork() {
 
         <Reveal delay={80} className="mt-10 sm:mt-12 lg:mt-14">
           {hasMap ? (
-            <div className="worldwide-network-map-scroll overflow-x-auto">
-              <div className="worldwide-network-map relative mx-auto w-full min-w-[40rem] sm:min-w-0">
-                {/* SVG aspect ratio (1619×799) comes from the image itself. */}
-                <img
-                  src={MAP_PUBLIC_PATH}
-                  alt=""
-                  width={1619}
-                  height={799}
-                  className="pointer-events-none block h-auto w-full select-none"
-                  aria-hidden
-                />
+            <div className="worldwide-network-map relative mx-auto w-full">
+              {/* SVG aspect ratio (1619×799) comes from the image itself. */}
+              <img
+                src={MAP_PUBLIC_PATH}
+                alt=""
+                width={1619}
+                height={799}
+                className="pointer-events-none block h-auto w-full select-none"
+                aria-hidden
+              />
 
-                <ul className="pointer-events-none absolute inset-0 m-0 list-none p-0" aria-label="InBody locations">
-                  {WORLDWIDE_NETWORK_PINS.map((pin) => (
-                    <li
-                      key={pin.label}
-                      className="worldwide-network-pin absolute -translate-x-1/2 -translate-y-1/2"
-                      style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+              <ul
+                className="pointer-events-none absolute inset-0 m-0 list-none p-0"
+                aria-label="InBody locations"
+              >
+                {WORLDWIDE_NETWORK_PINS.map((pin, index) => (
+                  <li
+                    key={pin.label}
+                    className="worldwide-network-pin absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                      left: `${pin.x}%`,
+                      top: `${pin.y}%`,
+                      ["--pin-delay" as string]: `${120 + index * 55}ms`,
+                    }}
+                  >
+                    <span className="worldwide-network-dot" aria-hidden />
+                    <span
+                      className={[
+                        "worldwide-network-pin-label absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap text-[0.6875rem] font-[700] leading-none text-ink sm:block sm:text-xs",
+                        pin.labelSide === "left"
+                          ? "right-[calc(100%+0.55rem)] text-right"
+                          : "left-[calc(100%+0.55rem)] text-left",
+                      ].join(" ")}
                     >
-                      <span className="worldwide-network-dot" aria-hidden />
-                      <span
-                        className={[
-                          "worldwide-network-pin-label absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[0.6875rem] font-[700] leading-none text-ink sm:text-xs",
-                          pin.labelSide === "left"
-                            ? "right-[calc(100%+0.55rem)] text-right"
-                            : "left-[calc(100%+0.55rem)] text-left",
-                        ].join(" ")}
-                      >
-                        {pin.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                      {pin.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
-            // TODO: add public/images/world-map.svg (grey world map, no pins/labels).
             <div
               className="flex min-h-[14rem] items-center justify-center rounded-[20px] border border-dashed border-border bg-surface-muted px-6 py-16 text-center text-body text-ink-muted sm:min-h-[18rem]"
               role="img"

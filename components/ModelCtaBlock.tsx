@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/Container";
 import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
-import type { ModelCtaBlockData, ModelCtaBlockProps } from "@/lib/graphql/model-cta";
+import type { ModelCtaBlockProps } from "@/lib/graphql/model-cta";
 
 const ROTATE_MS = 6500;
 const EXIT_MS = 600;
@@ -41,8 +41,11 @@ export function ModelCtaBlock({
   const reduced = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
-  const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
+  const [incomingIndex, setIncomingIndex] = useState<number | null>(
+    reduced || products.length === 0 ? null : 0,
+  );
   const [incomingIn, setIncomingIn] = useState(false);
+  const [entered, setEntered] = useState(reduced);
   const indexRef = useRef(0);
   const sectionRef = useRef<HTMLElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
@@ -52,8 +55,36 @@ export function ModelCtaBlock({
 
   indexRef.current = index;
 
+  // First product: slide in on load, then hand off to the normal active state.
   useEffect(() => {
-    if (reduced || products.length <= 1) return;
+    if (reduced || products.length === 0) {
+      setEntered(true);
+      setIncomingIndex(null);
+      setIncomingIn(false);
+      return;
+    }
+
+    let settleTimer = 0;
+    const enterRaf = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setIncomingIn(true);
+      });
+    });
+
+    settleTimer = window.setTimeout(() => {
+      setIncomingIndex(null);
+      setIncomingIn(false);
+      setEntered(true);
+    }, ENTER_MS + 80);
+
+    return () => {
+      window.cancelAnimationFrame(enterRaf);
+      window.clearTimeout(settleTimer);
+    };
+  }, [products.length, reduced]);
+
+  useEffect(() => {
+    if (!entered || reduced || products.length <= 1) return;
 
     let exitTimer = 0;
     let settleTimer = 0;
@@ -99,7 +130,7 @@ export function ModelCtaBlock({
       window.clearTimeout(exitTimer);
       window.clearTimeout(settleTimer);
     };
-  }, [products.length, reduced]);
+  }, [entered, products.length, reduced]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -111,7 +142,6 @@ export function ModelCtaBlock({
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
 
       if (!desktop) {
-        // Band sits under copy on mobile; image stacks below with no overlap.
         const sectionRect = section.getBoundingClientRect();
         const copyRect = copy.getBoundingClientRect();
         const top = Math.max(0, copyRect.top - sectionRect.top - 24);
@@ -120,6 +150,7 @@ export function ModelCtaBlock({
         return;
       }
 
+      // Jersey sticks up above the band; band starts partway down the product.
       const stickOut = Math.round(image.offsetHeight * 0.28);
       const pull = Math.max(64, stickOut);
       setBandTop(pull);
@@ -170,17 +201,17 @@ export function ModelCtaBlock({
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-x-hidden bg-white"
+      className="model-cta-block relative overflow-x-clip bg-white"
       aria-labelledby="model-cta-heading"
     >
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0"
+        className="pointer-events-none absolute inset-x-0 bottom-0 transition-[top] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
         style={bandStyle}
         aria-hidden
       />
 
       <div
-        className="relative z-10 pt-12 lg:pt-0"
+        className="relative z-10 pt-10 transition-[padding-top] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none sm:pt-12 lg:pt-0"
         style={imagePull ? { paddingTop: imagePull } : undefined}
       >
         <Container>
@@ -204,10 +235,14 @@ export function ModelCtaBlock({
               </div>
             </Reveal>
 
-            <Reveal from="right" delay={160} className="relative z-10 self-end">
+            <Reveal
+              from="right"
+              delay={160}
+              className="relative z-10 self-end"
+            >
               <div
                 ref={imageRef}
-                className="model-cta-stage relative mx-auto h-[min(22rem,78vw)] w-full max-w-sm sm:h-[min(26rem,70vw)] sm:max-w-md lg:mx-0 lg:h-[32rem] lg:max-w-none"
+                className="model-cta-stage relative mx-auto h-[min(22rem,78vw)] w-full max-w-sm transition-[margin-top] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none sm:h-[min(26rem,70vw)] sm:max-w-md lg:mx-0 lg:h-[32rem] lg:max-w-full"
                 style={imagePull ? { marginTop: -imagePull } : undefined}
                 aria-hidden={products.length === 0}
               >

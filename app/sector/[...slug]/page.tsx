@@ -13,7 +13,6 @@ import {
   getMedicalApplications,
   getSectorPage,
   getSectorSlugs,
-  sectorThemeSlug,
   sectorUri,
 } from "@/lib/graphql/sector";
 import { getTestimonialsByCategory } from "@/lib/graphql/testimonials";
@@ -27,46 +26,53 @@ export default async function SectorPage({
 }: PageProps<"/sector/[...slug]">) {
   const { slug } = await params;
   const slugParts = Array.isArray(slug) ? slug : [slug];
-  const themeSlug = sectorThemeSlug(slugParts);
   const currentUri = sectorUri(slugParts);
-  const isMedicalTree =
-    slugParts[0]?.toLowerCase() === "medical";
 
-  const [sector, testimonials, medicalApps] = await Promise.all([
-    getSectorPage(slugParts),
-    getTestimonialsByCategory([`sector-${themeSlug}`]),
-    isMedicalTree ? getMedicalApplications() : Promise.resolve([]),
-  ]);
+  const sector = await getSectorPage(slugParts);
   if (!sector) notFound();
+
+  const sectorKey = sector.sectorKey;
+  const showApplicationsMenu =
+    sectorKey === "medical" || currentUri.startsWith("/sector/medical/");
+
+  const [testimonials, medicalApps] = await Promise.all([
+    sectorKey
+      ? getTestimonialsByCategory([`sector-${sectorKey}`])
+      : Promise.resolve([]),
+    showApplicationsMenu ? getMedicalApplications() : Promise.resolve([]),
+  ]);
+
+  // Theme prop still named `slug` on section components — value is the fixed sectorKey.
+  const themeKey = sectorKey ?? "";
 
   return (
     <>
-      <SectorHero slug={themeSlug} {...sector.hero} />
-      {isMedicalTree && medicalApps.length > 0 ? (
+      <SectorHero slug={themeKey} {...sector.hero} />
+      {showApplicationsMenu && medicalApps.length > 0 ? (
         <SectorApplicationsMenu
           items={medicalApps}
           currentUri={currentUri}
-          themeSlug={themeSlug}
+          themeSlug={themeKey}
         />
       ) : null}
-      {sector.intro ? <SectorIntro slug={themeSlug} {...sector.intro} /> : null}
-      {sector.why ? <SectorWhy slug={themeSlug} {...sector.why} /> : null}
-      {sector.stats ? <SectorStats slug={themeSlug} {...sector.stats} /> : null}
+      {sector.intro ? <SectorIntro slug={themeKey} {...sector.intro} /> : null}
+      {sector.why ? <SectorWhy slug={themeKey} {...sector.why} /> : null}
+      {sector.stats ? <SectorStats slug={themeKey} {...sector.stats} /> : null}
       {sector.integrations ? (
         <SectorIntegrations {...sector.integrations} />
       ) : null}
-      {sector.story ? <SectorStory slug={themeSlug} {...sector.story} /> : null}
+      {sector.story ? <SectorStory slug={themeKey} {...sector.story} /> : null}
       {sector.deviceCta ? (
-        <SectorDeviceCta slug={themeSlug} {...sector.deviceCta} />
+        <SectorDeviceCta slug={themeKey} {...sector.deviceCta} />
       ) : null}
-      {testimonials.length > 0 ? (
+      {sectorKey && testimonials.length > 0 ? (
         <TestimonialsCarousel
           testimonials={testimonials}
-          themeSlug={themeSlug}
+          themeSlug={sectorKey}
         />
       ) : null}
       {sector.contact ? (
-        <SectorContact slug={themeSlug} {...sector.contact} />
+        <SectorContact slug={themeKey} {...sector.contact} />
       ) : null}
     </>
   );

@@ -4,6 +4,42 @@ export type SectorTextTone = "default" | "white";
 
 export type { HeroNavStyle };
 
+/** Fixed ACF `sector_key` values — stable across translated URI slugs. */
+export type SectorKey =
+  | "beauty"
+  | "pharmacy"
+  | "corporate"
+  | "fitness"
+  | "physiotherapy"
+  | "medical"
+  | "cardiology"
+  | "diabetes"
+  | "geriatrics"
+  | "lymphology"
+  | "nephrology"
+  | "nutritional-medicine"
+  | "preventive-healthcare"
+  | "research"
+  | "sports-medicine";
+
+export const SECTOR_KEYS: readonly SectorKey[] = [
+  "beauty",
+  "pharmacy",
+  "corporate",
+  "fitness",
+  "physiotherapy",
+  "medical",
+  "cardiology",
+  "diabetes",
+  "geriatrics",
+  "lymphology",
+  "nephrology",
+  "nutritional-medicine",
+  "preventive-healthcare",
+  "research",
+  "sports-medicine",
+] as const;
+
 export type SectorTheme = {
   gradient: string;
   navTone: string;
@@ -63,7 +99,7 @@ const MEDICAL_APP_BASE: SectorTheme = {
   testimonialQuoteColor: MEDICAL_ACCENT,
 };
 
-const SECTOR_THEMES: Record<string, SectorTheme> = {
+const SECTOR_THEMES: Record<SectorKey, SectorTheme> = {
   beauty: {
     gradient:
       "linear-gradient(287deg, #B76B77 -26.4%, rgba(244, 206, 202, 0.23) 35.01%, #B76B77 108.58%)",
@@ -249,16 +285,76 @@ const SECTOR_THEMES: Record<string, SectorTheme> = {
   },
 };
 
-const SLUG_ALIASES: Record<string, string> = {
+const SLUG_ALIASES: Record<string, SectorKey> = {
   "corporate-wellness": "corporate",
 };
 
-export function getSectorTheme(slug: string): SectorTheme {
-  const normalized = slug.trim().toLowerCase();
-  const resolved = SLUG_ALIASES[normalized] ?? normalized;
-  const theme = SECTOR_THEMES[resolved];
+export function isSectorKey(value: string): value is SectorKey {
+  return (SECTOR_KEYS as readonly string[]).includes(value);
+}
 
-  if (theme) return theme;
+/**
+ * Resolve the stable theme/testimonial key for a sector page.
+ * Prefers ACF `sector_key[0]`; falls back to the last URI segment when missing.
+ */
+export function resolveSectorKey(
+  sectorPageContent:
+    | { sector_key?: string[] | string | null }
+    | null
+    | undefined,
+  uri: string,
+): SectorKey | null {
+  const raw = sectorPageContent?.sector_key;
+  const fromAcf = (
+    Array.isArray(raw) ? raw[0] : typeof raw === "string" ? raw : ""
+  )
+    ?.trim()
+    .toLowerCase();
+
+  if (fromAcf && isSectorKey(fromAcf)) {
+    return fromAcf;
+  }
+
+  const segment =
+    uri
+      .replace(/\/+$/, "")
+      .split("/")
+      .filter(Boolean)
+      .pop()
+      ?.trim()
+      .toLowerCase() ?? "";
+  const fromUri = SLUG_ALIASES[segment] ?? segment;
+
+  if (process.env.NODE_ENV !== "production") {
+    if (!fromAcf) {
+      console.warn(
+        `[sector-theme] sector_key missing for ${uri} — falling back to URI segment "${segment}".`,
+      );
+    } else {
+      console.warn(
+        `[sector-theme] Unknown sector_key "${fromAcf}" for ${uri} — falling back to URI segment "${segment}".`,
+      );
+    }
+  }
+
+  if (fromUri && isSectorKey(fromUri)) {
+    return fromUri;
+  }
+
+  return null;
+}
+
+export function getSectorTheme(
+  key: SectorKey | string | null | undefined,
+): SectorTheme {
+  if (!key) return NEUTRAL_THEME;
+
+  const normalized = key.trim().toLowerCase();
+  const resolved = SLUG_ALIASES[normalized] ?? normalized;
+
+  if (isSectorKey(resolved)) {
+    return SECTOR_THEMES[resolved];
+  }
 
   if (process.env.NODE_ENV !== "production") {
     console.warn(

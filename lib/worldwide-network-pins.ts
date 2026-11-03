@@ -8,21 +8,21 @@ export type WorldwideNetworkPin = {
 };
 
 /**
- * Pin positions calibrated against public/images/world-map.svg (viewBox 1619×799).
+ * Pin positions as left%/top% on the map wrapper.
  * UK / Europe / France / Germany sit close; labelSide keeps their labels from overlapping.
  */
 export const WORLDWIDE_NETWORK_PINS: WorldwideNetworkPin[] = [
-  { label: "InBody UK", x: 47, y: 31.5, labelSide: "left" },
-  { label: "InBody Europe", x: 50.2, y: 32.8, labelSide: "right" },
-  { label: "InBody France", x: 48.3, y: 36, labelSide: "left" },
-  { label: "InBody Germany", x: 52, y: 34, labelSide: "right" },
-  { label: "InBody USA", x: 20, y: 36, labelSide: "left" },
-  { label: "InBody Mexico", x: 20.1, y: 47.7, labelSide: "left" },
-  { label: "InBody Latin America", x: 32.8, y: 67.5, labelSide: "left" },
-  { label: "InBody Middle East Africa", x: 60, y: 46.7, labelSide: "left" },
-  { label: "InBody India", x: 69.9, y: 50.1, labelSide: "left" },
-  { label: "InBody China", x: 77.7, y: 38.1, labelSide: "left" },
-  { label: "InBody Korean HQ", x: 82.6, y: 36.9, labelSide: "left" },
+  { label: "InBody UK", x: 46.5, y: 31.5, labelSide: "left" },
+  { label: "InBody Europe", x: 48.2, y: 31.8, labelSide: "right" },
+  { label: "InBody France", x: 47.8, y: 36, labelSide: "left" },
+  { label: "InBody Germany", x: 50, y: 34, labelSide: "right" },
+  { label: "InBody USA", x: 20, y: 40, labelSide: "left" },
+  { label: "InBody Mexico", x: 18.1, y: 50.7, labelSide: "left" },
+  { label: "InBody Latin America", x: 24.8, y: 59.5, labelSide: "left" },
+  { label: "InBody Middle East Africa", x: 59, y: 50.7, labelSide: "left" },
+  { label: "InBody India", x: 68.9, y: 53.1, labelSide: "left" },
+  { label: "InBody China", x: 77.7, y: 45.1, labelSide: "left" },
+  { label: "InBody Korean HQ", x: 81.6, y: 40.9, labelSide: "left" },
   { label: "InBody Japan", x: 86, y: 38.3, labelSide: "right" },
-  { label: "InBody Asia (Malaysia)", x: 79, y: 61.5, labelSide: "right" },
+  { label: "InBody Asia (Malaysia)", x: 78, y: 65.5, labelSide: "right" },
 ];

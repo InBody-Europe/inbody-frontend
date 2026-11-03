@@ -9,6 +9,7 @@ import {
   type ModelCtaBlockData,
 } from "@/lib/graphql/model-cta";
 import { normalizeOEmbed } from "@/lib/oembed-video";
+import { resolveSectorKey, type SectorKey } from "@/lib/sector-theme";
 import { cleanText, splitParagraphs } from "@/lib/text";
 import { wordpressMediaSrc } from "@/lib/wordpress";
 
@@ -51,6 +52,7 @@ const SECTOR_PAGE_QUERY = /* GraphQL */ `
         }
       }
       sectorPageContent {
+        sector_key
         sector_hero_heading_line_1
         sector_hero_heading_highlight
         sector_hero_cta {
@@ -217,6 +219,7 @@ type SectorPageResponse = {
       node: MediaNode | null;
     } | null;
     sectorPageContent: {
+      sector_key: string[] | string | null;
       sector_hero_heading_line_1: string | null;
       sector_hero_heading_highlight: string | null;
       sector_hero_cta: {
@@ -411,6 +414,10 @@ export type SectorContactData = {
 
 export type SectorPageData = {
   title: string;
+  /** Fixed ACF key for theme / testimonials — independent of translated URI slug. */
+  sectorKey: SectorKey | null;
+  /** WP URI used for this page (e.g. /sector/medical/nephrology/). */
+  uri: string;
   hero: SectorHeroData;
   intro: SectorIntroData | null;
   why: SectorWhyData | null;
@@ -815,6 +822,8 @@ export async function getSectorSlugs(): Promise<Array<{ slug: string[] }>> {
 
 /** Medical hub + children for the Applications menu (sorted A–Z by title). */
 export async function getMedicalApplications(): Promise<MedicalApplicationItem[]> {
+  // TODO(wpml): replace fixed /sector/medical/ query with parent/children of the current
+  // sector, so it works with translated slugs.
   try {
     const data = await fetchGraphQL<MedicalApplicationsResponse>(
       MEDICAL_APPLICATIONS_QUERY,
@@ -869,9 +878,12 @@ export async function getSectorPage(
       : null;
 
     const contact = await mapContact(content);
+    const sectorKey = resolveSectorKey(content, uri);
 
     return {
       title: cleanText(sector.title),
+      sectorKey,
+      uri,
       hero: {
         headingLine1,
         headingHighlight,
