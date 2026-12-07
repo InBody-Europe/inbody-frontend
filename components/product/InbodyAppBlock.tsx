@@ -9,8 +9,15 @@ export function InbodyAppBlock({
   headingHighlight,
   paragraphs,
   image,
+  storeButtons,
 }: InbodyAppBlockData) {
-  if (!image && !headingStart && !headingHighlight && paragraphs.length === 0) {
+  if (
+    !image &&
+    !headingStart &&
+    !headingHighlight &&
+    paragraphs.length === 0 &&
+    storeButtons.length === 0
+  ) {
     return null;
   }
 
@@ -27,16 +34,22 @@ export function InbodyAppBlock({
           }`}
         >
           <div className="mx-auto max-w-md lg:mx-0 lg:max-w-lg">
-            <h2 id="inbody-app-heading" className="text-h2 text-ink">
-              {headingStart ? (
-                <span className="!font-[300]">{headingStart}</span>
-              ) : null}
-              {headingHighlight ? (
-                <HeadingHighlight className="font-[700] text-primary">
-                  {headingHighlight}
-                </HeadingHighlight>
-              ) : null}
-            </h2>
+            {headingStart || headingHighlight ? (
+              <h2 id="inbody-app-heading" className="text-h2 text-ink">
+                {headingStart ? (
+                  <span className="!font-[300]">{headingStart}</span>
+                ) : null}
+                {headingHighlight ? (
+                  <HeadingHighlight className="font-[700] text-primary">
+                    {headingHighlight}
+                  </HeadingHighlight>
+                ) : null}
+              </h2>
+            ) : (
+              <h2 id="inbody-app-heading" className="sr-only">
+                InBody App
+              </h2>
+            )}
 
             {paragraphs.length > 0 ? (
               <div className="mt-5 space-y-4 sm:mt-6">
@@ -44,6 +57,36 @@ export function InbodyAppBlock({
                   <p key={paragraph.slice(0, 48)} className="text-body text-ink">
                     {paragraph}
                   </p>
+                ))}
+              </div>
+            ) : null}
+
+            {storeButtons.length > 0 ? (
+              <div
+                className={[
+                  "flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start",
+                  paragraphs.length > 0 || headingStart || headingHighlight
+                    ? "mt-6 sm:mt-7"
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {storeButtons.map((button) => (
+                  <a
+                    key={button.store}
+                    href={button.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 rounded-[4px] opacity-100 transition-opacity duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                  >
+                    <img
+                      src={button.badgeSrc}
+                      alt={button.alt}
+                      height={48}
+                      className="h-11 w-auto sm:h-12"
+                    />
+                  </a>
                 ))}
               </div>
             ) : null}

@@ -38,6 +38,14 @@
     rgba(255, 255, 255, 0.26) 177.86%
   );
 
+  /* Lookin'Body Web hero — Figma stops (distinct from --bc-hero-gradient). */
+  --lbw-hero-gradient: linear-gradient(
+    180deg,
+    #b2b4b8 0.34%,
+    rgba(255, 255, 255, 0) 125.33%,
+    rgba(255, 255, 255, 0.26) 175.71%
+  );
+
   --product-overview-card-aspect: 337.947 / 450;
   --product-overview-category-heading-min-h: 11.75rem;
 
@@ -814,6 +822,16 @@ a.text-mega-item:focus-visible {
   width: 100%;
   flex-shrink: 0;
   line-height: var(--text-h4-lh);
+}
+
+/* 2-line title slot so card descriptions start on one baseline. */
+.sector-why-card-title--lines-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: calc(2 * 1.25em);
+  overflow: hidden;
 }
 
 .sector-stats-dot {

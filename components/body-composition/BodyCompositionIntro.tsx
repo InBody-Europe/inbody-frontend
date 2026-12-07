@@ -25,7 +25,6 @@ export function BodyCompositionIntro({
       background={background}
       paragraphs={paragraphs}
       cta={cta}
-      align="right"
       mobileAlign="left"
       heading={
         hasHeading ? (

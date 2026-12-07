@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/Container";
+import { Reveal } from "@/components/Reveal";
 import { ProductOverviewCard } from "@/components/product-overview/ProductOverviewCard";
 import type { ProductOverviewCard as ProductOverviewCardData } from "@/lib/graphql/product-overview";
 
@@ -40,17 +41,19 @@ export function ProductOverviewCategory({
         />
 
         <Container className="relative z-10">
-          <div className="product-overview-category-heading mx-auto flex max-w-4xl items-center justify-center px-1 text-center">
+          <Reveal className="product-overview-category-heading mx-auto flex max-w-4xl items-center justify-center px-1 text-center">
             <h2 id={id} className="text-h2 !font-[300] text-ink">
               {heading}
             </h2>
-          </div>
+          </Reveal>
 
           <div className="product-overview-category-grid">
             <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-4 lg:gap-7 xl:gap-8">
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <li key={product.href} className="min-w-0 w-full">
-                  <ProductOverviewCard {...product} />
+                  <Reveal delay={Math.min(index, 5) * 60} className="h-full">
+                    <ProductOverviewCard {...product} />
+                  </Reveal>
                 </li>
               ))}
             </ul>

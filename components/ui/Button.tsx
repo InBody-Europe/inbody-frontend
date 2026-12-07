@@ -1,17 +1,19 @@
 import type { ButtonHTMLAttributes, HTMLAttributeAnchorTarget, ReactNode } from "react";
 import Link from "next/link";
 
-type Variant = "primary" | "secondary" | "light";
+type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const variantClass: Record<Variant, string> = {
+  /** Red fill + white text; hover → white fill, red border, red text. */
   primary:
-    "border-primary bg-primary text-white hover:bg-white hover:text-primary",
+    "border-primary bg-primary text-white hover:border-primary hover:bg-white hover:text-primary",
+  /** White fill + red border/text; hover → red fill, white text. */
   secondary:
-    "border-primary bg-transparent text-primary hover:bg-primary hover:text-white",
-  /** White fill + red text — for heroes with light/white copy. */
-  light:
-    "border-primary bg-white text-primary hover:bg-primary hover:text-white",
+    "border-primary bg-white text-primary hover:border-primary hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white",
+  /** White border, no fill (dark/overlay surfaces); hover → white fill, dark text. */
+  ghost:
+    "border-white bg-transparent text-white hover:border-white hover:bg-white hover:text-ink focus-visible:bg-white focus-visible:text-ink",
 };
 
 const sizeClass: Record<Size, string> = {
@@ -45,6 +47,10 @@ export function buttonClassName({
     .join(" ");
 }
 
+function isExternalHref(href: string) {
+  return /^(https?:|mailto:|tel:)/i.test(href) || href.startsWith("//");
+}
+
 type ButtonProps = {
   variant?: Variant;
   size?: Size;
@@ -66,13 +72,18 @@ export function Button({
   const classes = buttonClassName({ variant, size, className });
 
   if (href) {
+    const rel = target === "_blank" ? "noopener noreferrer" : undefined;
+
+    if (isExternalHref(href)) {
+      return (
+        <a href={href} className={classes} target={target} rel={rel}>
+          {children}
+        </a>
+      );
+    }
+
     return (
-      <Link
-        href={href}
-        className={classes}
-        target={target}
-        rel={target === "_blank" ? "noopener noreferrer" : undefined}
-      >
+      <Link href={href} className={classes} target={target} rel={rel}>
         {children}
       </Link>
     );

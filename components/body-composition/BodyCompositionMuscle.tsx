@@ -26,7 +26,6 @@ export function BodyCompositionMuscle({
       background={background}
       paragraphs={paragraphs}
       cta={cta}
-      align="right"
       mobileAlign="left"
       heading={
         hasHeading ? (

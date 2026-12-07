@@ -14,6 +14,7 @@ export function Default() {
         "The InBody App lets patients and members track their progress over time, right from their phone.",
       ]}
       image={{ src: img(420, 520, "InBody App"), alt: "InBody mobile app screens", width: 420, height: 520 }}
+      storeButtons={[]}
     />
   );
 }
@@ -25,6 +26,7 @@ export function NoImage() {
       headingHighlight="your progress"
       paragraphs={["Available free on iOS and Android."]}
       image={null}
+      storeButtons={[]}
     />
   );
 }

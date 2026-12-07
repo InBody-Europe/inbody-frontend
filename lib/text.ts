@@ -39,6 +39,58 @@ export function splitParagraphs(value: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+export type TextBlock =
+  | { type: "p"; text: string }
+  | { type: "ul"; items: string[] };
+
+/**
+ * Parse CMS multi-block text into paragraphs and dash bullet lists.
+ * Same blank-line splitting as splitParagraphs; a block is a list only when
+ * every non-empty line starts with "- ".
+ */
+export function parseTextBlocks(value: string | null | undefined): TextBlock[] {
+  if (!value) return [];
+
+  const cleaned = stripInvisibleChars(decodeHtmlEntities(value))
+    .replace(/\u00A0/g, " ")
+    .trim();
+  if (!cleaned) return [];
+
+  return cleaned
+    .split(/(?:\r?\n)[ \t]*(?:\r?\n)+/)
+    .map((block) => {
+      const lines = block
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      if (lines.length === 0) return null;
+
+      if (lines.every((line) => line.startsWith("- "))) {
+        return {
+          type: "ul" as const,
+          items: lines.map((line) => cleanText(line.slice(2))),
+        };
+      }
+
+      return {
+        type: "p" as const,
+        text: lines
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      };
+    })
+    .filter((block): block is TextBlock => Boolean(block));
+}
+
+/** Legacy string[] paragraphs → paragraph blocks (no list detection). */
+export function paragraphsToBlocks(paragraphs: string[]): TextBlock[] {
+  return paragraphs
+    .map((text) => text.trim())
+    .filter(Boolean)
+    .map((text) => ({ type: "p" as const, text }));
+}
+
 /**
  * One item per line (bullet lists from CMS). Split on newlines, trim,
  * decode entities, drop empties.
@@ -76,7 +128,23 @@ export function mapHeadingParts(
   };
 }
 
-/** Join non-empty heading parts with a single space (for aria-labels). */
+const HEADING_NO_SPACE_BEFORE = /^[.,!?:;]/;
+
+/** Space between heading parts — omit before punctuation (e.g. "data" + "." → "data."). */
+export function headingPartGap(nextPart: string | null | undefined): string {
+  if (!nextPart) return "";
+  return HEADING_NO_SPACE_BEFORE.test(nextPart) ? "" : " ";
+}
+
+/** Join non-empty heading parts (for aria-labels). */
 export function joinHeadingParts(parts: HeadingParts): string {
-  return [parts.start, parts.highlight, parts.end].filter(Boolean).join(" ");
+  const chunks = [parts.start, parts.highlight, parts.end].filter(
+    (part): part is string => Boolean(part),
+  );
+  if (chunks.length === 0) return "";
+
+  return chunks.reduce((joined, part, index) => {
+    if (index === 0) return part;
+    return `${joined}${headingPartGap(part)}${part}`;
+  }, "");
 }

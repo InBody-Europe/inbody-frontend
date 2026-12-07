@@ -8,16 +8,23 @@ import { HeadingHighlight } from "@/components/HeadingHighlight";
 import { Reveal } from "@/components/Reveal";
 import { SectorUpIcon, TestimonialQuoteIcon } from "@/components/icons";
 import type { Testimonial } from "@/lib/graphql/testimonials";
-import { getSectorTheme } from "@/lib/sector-theme";
+import { getSectorTheme, type SectorTheme } from "@/lib/sector-theme";
 
 const AVATAR_SIZE = 88;
 
 type TestimonialsCarouselProps = {
   testimonials: Testimonial[];
   /** Sector (or medical subsector) slug — resolves card background + quote color. */
-  themeSlug: string;
+  themeSlug?: string;
+  /** When set, used as-is (skips getSectorTheme). */
+  theme?: SectorTheme;
   headingLine?: string;
   headingHighlight?: string;
+  /**
+   * Skip the outer `<section>` + padding (parent already wraps).
+   * Used when TestimonialsSection renders its own 3-part heading.
+   */
+  bare?: boolean;
 };
 
 function maxVisibleForWidth(width: number) {
@@ -29,11 +36,14 @@ function maxVisibleForWidth(width: number) {
 export function TestimonialsCarousel({
   testimonials,
   themeSlug,
+  theme: themeProp,
   headingLine = "What our",
   headingHighlight = "customers say...",
+  bare = false,
 }: TestimonialsCarouselProps) {
-  const theme = getSectorTheme(themeSlug);
+  const theme = themeProp ?? getSectorTheme(themeSlug);
   const headingLabel = [headingLine, headingHighlight].filter(Boolean).join(" ");
+  const showHeading = Boolean(headingLine || headingHighlight);
   const [visibleCount, setVisibleCount] = useState(1);
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -63,98 +73,114 @@ export function TestimonialsCarousel({
     });
   };
 
-  return (
-    <section
-      className="bg-white py-16 sm:py-20 lg:py-24"
-      aria-labelledby="testimonials-heading"
-    >
-      <Container>
+  const carousel = (
+    <>
+      {showHeading ? (
         <Reveal className="mx-auto max-w-4xl text-center">
           <h2
             id="testimonials-heading"
             className="text-balance text-h2 text-ink"
             aria-label={headingLabel || undefined}
           >
-            {headingLine ? <span className="!font-[300]">{headingLine}</span> : null}
+            {headingLine ? (
+              <span className="!font-[300]">{headingLine}</span>
+            ) : null}
             {headingHighlight ? (
               <HeadingHighlight className="font-[700]">
-                <span style={{ color: theme.accentColor }}>{headingHighlight}</span>
+                <span style={{ color: theme.accentColor }}>
+                  {headingHighlight}
+                </span>
               </HeadingHighlight>
             ) : null}
           </h2>
         </Reveal>
+      ) : null}
 
-        <Reveal className="mt-14 sm:mt-16 lg:mt-20">
-          <div className="overflow-hidden px-1 pb-6 pt-[3.25rem] sm:px-2 sm:pb-7 sm:pt-14">
-            <ul
-              className="m-0 flex list-none p-0 transition-transform duration-[var(--duration-button)] ease-[var(--ease-out)] motion-reduce:transition-none"
-              style={{ transform: `translateX(-${currentPage * 100}%)` }}
-            >
-              {testimonials.map((item) => (
-                <li
-                  key={item.id}
-                  className="box-border shrink-0 px-2.5 sm:px-3"
-                  style={{ width: `${100 / visibleCount}%` }}
-                >
-                  <TestimonialCard
-                    item={item}
-                    cardBackground={theme.testimonialCardBackground}
-                    cardOpacity={theme.testimonialCardOpacity}
-                    quoteColor={theme.testimonialQuoteColor}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {pageCount > 1 ? (
-            <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10">
-              <div className="flex items-center justify-center gap-5 text-ink">
-                <button
-                  type="button"
-                  aria-label="Previous testimonials"
-                  onClick={() => step(-1)}
-                  disabled={currentPage === 0}
-                  className="cursor-pointer rounded-full transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 motion-reduce:transform-none"
-                >
-                  <SectorUpIcon className="size-9 -rotate-90" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next testimonials"
-                  onClick={() => step(1)}
-                  disabled={currentPage >= pageCount - 1}
-                  className="cursor-pointer rounded-full transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 motion-reduce:transform-none"
-                >
-                  <SectorUpIcon className="size-9 rotate-90" />
-                </button>
-              </div>
-
-              <div
-                className="flex items-center justify-center gap-2.5"
-                role="tablist"
-                aria-label="Testimonial groups"
+      <Reveal
+        className={
+          showHeading ? "mt-14 sm:mt-16 lg:mt-20" : undefined
+        }
+      >
+        <div className="overflow-hidden px-1 pb-6 pt-[3.25rem] sm:px-2 sm:pb-7 sm:pt-14">
+          <ul
+            className="m-0 flex list-none p-0 transition-transform duration-[var(--duration-button)] ease-[var(--ease-out)] motion-reduce:transition-none"
+            style={{ transform: `translateX(-${currentPage * 100}%)` }}
+          >
+            {testimonials.map((item) => (
+              <li
+                key={item.id}
+                className="box-border shrink-0 px-2.5 sm:px-3"
+                style={{ width: `${100 / visibleCount}%` }}
               >
-                {Array.from({ length: pageCount }, (_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    role="tab"
-                    aria-label={`Show testimonial group ${index + 1}`}
-                    aria-selected={currentPage === index}
-                    onClick={() => setPageIndex(index)}
-                    className={[
-                      "size-2 cursor-pointer rounded-full transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      currentPage === index ? "bg-primary" : "bg-ink/25",
-                    ].join(" ")}
-                  />
-                ))}
-              </div>
+                <TestimonialCard
+                  item={item}
+                  cardBackground={theme.testimonialCardBackground}
+                  cardOpacity={theme.testimonialCardOpacity}
+                  quoteColor={theme.testimonialQuoteColor}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {pageCount > 1 ? (
+          <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10">
+            <div className="flex items-center justify-center gap-5 text-ink">
+              <button
+                type="button"
+                aria-label="Previous testimonials"
+                onClick={() => step(-1)}
+                disabled={currentPage === 0}
+                className="cursor-pointer rounded-full transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 motion-reduce:transform-none"
+              >
+                <SectorUpIcon className="size-9 -rotate-90" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next testimonials"
+                onClick={() => step(1)}
+                disabled={currentPage >= pageCount - 1}
+                className="cursor-pointer rounded-full transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 motion-reduce:transform-none"
+              >
+                <SectorUpIcon className="size-9 rotate-90" />
+              </button>
             </div>
-          ) : null}
-        </Reveal>
-      </Container>
+
+            <div
+              className="flex items-center justify-center gap-2.5"
+              role="tablist"
+              aria-label="Testimonial groups"
+            >
+              {Array.from({ length: pageCount }, (_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  role="tab"
+                  aria-label={`Show testimonial group ${index + 1}`}
+                  aria-selected={currentPage === index}
+                  onClick={() => setPageIndex(index)}
+                  className={[
+                    "size-2 cursor-pointer rounded-full transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                    currentPage === index ? "bg-primary" : "bg-ink/25",
+                  ].join(" ")}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </Reveal>
+    </>
+  );
+
+  if (bare) return carousel;
+
+  return (
+    <section
+      className="bg-white py-16 sm:py-20 lg:py-24"
+      aria-labelledby={showHeading ? "testimonials-heading" : undefined}
+    >
+      <Container>{carousel}</Container>
     </section>
   );
 }

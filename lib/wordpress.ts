@@ -44,3 +44,33 @@ export function wordpressMediaSrc(sourceUrl: string) {
 
   return sourceUrl;
 }
+
+/**
+ * Turn absolute WordPress page URLs into frontend-relative paths.
+ * Leaves external URLs, hashes, mailto:, tel:, and already-relative paths alone.
+ */
+export function toFrontendHref(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return trimmed;
+
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("tel:")
+  ) {
+    return trimmed;
+  }
+
+  const origin = wordpressOrigin();
+  if (!origin) return trimmed;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.origin !== origin) return trimmed;
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    return path || "/";
+  } catch {
+    return trimmed;
+  }
+}

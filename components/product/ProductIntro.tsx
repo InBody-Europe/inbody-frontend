@@ -74,7 +74,7 @@ export function ProductIntro({
 
               {cta ? (
                 <div className="mt-7 flex justify-center sm:mt-8 lg:justify-start">
-                  <Button href={cta.url} target={cta.target}>
+                  <Button href={cta.url} target={cta.target} variant="primary">
                     {cta.title}
                   </Button>
                 </div>

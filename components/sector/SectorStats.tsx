@@ -25,6 +25,7 @@ export function SectorStats({
   image,
   imagePosition,
   cta,
+  ctaSecondary,
   hotspots,
 }: SectorStatsProps) {
   const theme = getSectorTheme(slug);
@@ -95,11 +96,22 @@ export function SectorStats({
         </div>
       ) : null}
 
-      {cta ? (
-        <div className="mt-6 flex justify-center sm:mt-8 lg:justify-start">
-          <Button href={cta.url} target={cta.target}>
-            {cta.title}
-          </Button>
+      {cta || ctaSecondary ? (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4 lg:justify-start">
+          {cta ? (
+            <Button href={cta.url} target={cta.target} variant="primary">
+              {cta.title}
+            </Button>
+          ) : null}
+          {ctaSecondary ? (
+            <Button
+              href={ctaSecondary.url}
+              target={ctaSecondary.target}
+              variant="secondary"
+            >
+              {ctaSecondary.title}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </Reveal>
@@ -183,7 +195,7 @@ export function SectorStats({
           className={[
             "relative z-10 pt-10 sm:pt-12 lg:pt-16",
             // No CTA + hotspots: pb-0 so the figure stands on the band (not floating).
-            cta ? "pb-12 sm:pb-14 lg:pb-16" : "pb-0",
+            cta || ctaSecondary ? "pb-12 sm:pb-14 lg:pb-16" : "pb-0",
           ].join(" ")}
         >
           <div

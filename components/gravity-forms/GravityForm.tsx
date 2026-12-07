@@ -460,7 +460,12 @@ export function GravityForm({ form, onSuccess, className }: GravityFormProps) {
       ) : null}
 
       <div className="pt-1">
-        <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={submitting}
+          className="w-full sm:w-auto"
+        >
           {submitting ? "Sending…" : form.submitButtonText}
         </Button>
       </div>

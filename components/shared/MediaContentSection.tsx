@@ -3,7 +3,9 @@ import Image from "next/image";
 import { Container } from "@/components/Container";
 import { OEmbedVideo } from "@/components/OEmbedVideo";
 import { Reveal } from "@/components/Reveal";
+import { TextBlocks } from "@/components/shared/TextBlocks";
 import { Button } from "@/components/ui/Button";
+import { paragraphsToBlocks } from "@/lib/text";
 
 export type MediaContentMedia =
   | { type: "image"; src: string; alt: string }
@@ -71,24 +73,21 @@ export function MediaContentSection({
       {heading}
 
       {paragraphs.length > 0 ? (
-        <div
+        <TextBlocks
+          blocks={paragraphsToBlocks(paragraphs)}
+          align={align}
+          mobileAlign={mobileAlign === "center" ? "center" : "left"}
           className={[
-            "mt-5 w-full max-w-2xl space-y-2 sm:mt-6",
+            "mt-5 w-full max-w-2xl !space-y-2 sm:mt-6",
             paragraphsMobile,
             paragraphsAlign,
           ].join(" ")}
-        >
-          {paragraphs.map((paragraph, index) => (
-            <p key={index} className="text-body text-ink">
-              {paragraph}
-            </p>
-          ))}
-        </div>
+        />
       ) : null}
 
       {cta ? (
         <div className={["mt-6 flex sm:mt-8", ctaAlign].join(" ")}>
-          <Button href={cta.url} target={cta.target}>
+          <Button href={cta.url} target={cta.target} variant="primary">
             {cta.title}
           </Button>
         </div>

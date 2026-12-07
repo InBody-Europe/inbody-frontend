@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import type { HeadingParts } from "@/lib/text";
-import { joinHeadingParts } from "@/lib/text";
+import { headingPartGap, joinHeadingParts } from "@/lib/text";
 
 type AboutInlineHeadingProps = {
   parts: HeadingParts;
@@ -51,13 +51,13 @@ export function AboutInlineHeading({
       {start ? <span className={lightClass}>{start}</span> : null}
       {highlight ? (
         <span className={highlightClass}>
-          {start ? " " : null}
+          {start ? headingPartGap(highlight) : null}
           {highlight}
         </span>
       ) : null}
       {end ? (
         <span className={lightClass}>
-          {start || highlight ? " " : null}
+          {start || highlight ? headingPartGap(end) : null}
           {end}
         </span>
       ) : null}

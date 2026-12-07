@@ -130,9 +130,8 @@ function HighlightRow({
               "relative min-w-0 justify-self-center text-center",
               isBwaClampHighlight ? "z-20" : "z-10",
               "lg:self-center",
-              imageLeft
-                ? "lg:order-2 lg:justify-self-end lg:text-right"
-                : "lg:order-1 lg:justify-self-start lg:text-left",
+              "lg:justify-self-start lg:text-left",
+              imageLeft ? "lg:order-2" : "lg:order-1",
               hasImage ? "" : "lg:col-span-2 lg:max-w-2xl",
             ]
               .filter(Boolean)
@@ -142,7 +141,6 @@ function HighlightRow({
               className={[
                 "mx-auto w-full max-w-md px-1 sm:px-2",
                 "lg:mx-0 lg:max-w-lg lg:px-0",
-                imageLeft ? "lg:ml-auto" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}

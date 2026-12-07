@@ -60,7 +60,8 @@ const navToneProps = { "data-nav-tone": "" } as const;
 
 function navContactButtonClass(lightNav = false) {
   return lightNav
-    ? "max-lg:hidden border-white bg-transparent text-white hover:border-white hover:bg-white hover:text-ink"
+    ? // ! beats secondary hover:bg-primary / hover:text-white (white-on-white).
+      "max-lg:hidden !border-white !bg-transparent !text-white hover:!border-white hover:!bg-white hover:!text-ink focus-visible:!outline-white"
     : "max-lg:hidden";
 }
 

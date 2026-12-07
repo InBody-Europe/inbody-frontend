@@ -20,7 +20,8 @@ export type SectorKey =
   | "nutritional-medicine"
   | "preventive-healthcare"
   | "research"
-  | "sports-medicine";
+  | "sports-medicine"
+  | "glim";
 
 export const SECTOR_KEYS: readonly SectorKey[] = [
   "beauty",
@@ -38,6 +39,7 @@ export const SECTOR_KEYS: readonly SectorKey[] = [
   "preventive-healthcare",
   "research",
   "sports-medicine",
+  "glim",
 ] as const;
 
 export type SectorTheme = {
@@ -279,9 +281,26 @@ const SECTOR_THEMES: Record<SectorKey, SectorTheme> = {
     gradient:
       "linear-gradient(85deg, #333F48 -5.16%, rgba(178, 180, 184, 0.20) 51.18%)",
     navTone: "#333F48",
-    textTone: "default",
-    heroNavStyle: "default",
+    textTone: "white",
+    heroNavStyle: "light",
     heroOverlayOpacity: 0.88,
+    applicationsActiveBackground:
+      "radial-gradient(432.3% 177.96% at -54.7% 93.34%, #333F48 18.27%, #B2B4B8 100%)",
+    applicationsActiveColor: "#FFFFFF",
+  },
+  glim: {
+    ...MEDICAL_APP_BASE,
+    gradient: "transparent",
+    navTone: "#333F48",
+    textTone: "white",
+    heroNavStyle: "light",
+    heroOverlayOpacity: 0,
+    // Opaque stops — rgba fades washed out on the white applications chip.
+    applicationsActiveBackground:
+      "radial-gradient(265.48% 133.09% at 3.97% 102.11%, #333F48 0%, #B2B4B8 51.92%, #971B2F 100%)",
+    applicationsActiveColor: "#FFFFFF",
+    testimonialCardBackground:
+      "radial-gradient(265.48% 133.09% at 3.97% 102.11%, #333F48 0%, #B2B4B8 51.92%, #971B2F 100%)",
   },
 };
 

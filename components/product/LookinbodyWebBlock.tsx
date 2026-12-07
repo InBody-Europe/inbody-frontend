@@ -35,11 +35,11 @@ export function LookinbodyWebBlock({
 
         <Reveal
           delay={100}
-          className={`min-w-0 text-center lg:text-right ${
-            image ? "lg:justify-self-end" : "lg:col-span-2 lg:mx-auto lg:max-w-2xl"
+          className={`min-w-0 text-center lg:text-left ${
+            image ? "lg:justify-self-start" : "lg:col-span-2 lg:mx-auto lg:max-w-2xl"
           }`}
         >
-          <div className={`mx-auto max-w-md lg:max-w-lg ${image ? "lg:ml-auto lg:mr-0" : ""}`}>
+          <div className={`mx-auto max-w-md lg:max-w-lg ${image ? "lg:mr-auto lg:ml-0" : ""}`}>
             <h2 id="lookinbody-web-heading" className="text-h2 text-ink">
               {headingStart ? (
                 <span className="block !font-[300]">{headingStart}</span>

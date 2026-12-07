@@ -124,7 +124,7 @@ export function Hero({ headingIntro, rotatingWords, cta, image }: HomepageHero) 
 
           {cta ? (
             <div className="hero-enter hero-enter-delay-2 mt-5 sm:mt-7">
-              <Button href={cta.url} target={cta.target} size="lg">
+              <Button href={cta.url} target={cta.target} variant="primary" size="lg">
                 {cta.title}
               </Button>
             </div>

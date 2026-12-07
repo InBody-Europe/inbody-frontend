@@ -3,7 +3,7 @@ import path from "node:path";
 import { Container } from "@/components/Container";
 import { Reveal } from "@/components/Reveal";
 import { getWorldwideNetwork } from "@/lib/graphql/worldwide-network";
-import { joinHeadingParts } from "@/lib/text";
+import { headingPartGap, joinHeadingParts } from "@/lib/text";
 import { WORLDWIDE_NETWORK_PINS } from "@/lib/worldwide-network-pins";
 
 const MAP_PUBLIC_PATH = "/images/world-map.svg";
@@ -36,13 +36,15 @@ export async function WorldwideNetwork() {
               ) : null}
               {heading.highlight ? (
                 <span className="font-[700] text-primary">
-                  {heading.start ? " " : null}
+                  {heading.start ? headingPartGap(heading.highlight) : null}
                   {heading.highlight}
                 </span>
               ) : null}
               {heading.end ? (
                 <span className="!font-[300]">
-                  {heading.start || heading.highlight ? " " : null}
+                  {heading.start || heading.highlight
+                    ? headingPartGap(heading.end)
+                    : null}
                   {heading.end}
                 </span>
               ) : null}

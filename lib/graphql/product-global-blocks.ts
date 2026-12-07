@@ -37,6 +37,20 @@ const GLOBAL_PRODUCT_BLOCKS_QUERY = /* GraphQL */ `
         appDescription {
           paragraph
         }
+        appStoreBadge {
+          node {
+            sourceUrl
+            altText
+          }
+        }
+        appStoreUrl
+        googlePlayBadge {
+          node {
+            sourceUrl
+            altText
+          }
+        }
+        googlePlayUrl
       }
     }
   }
@@ -51,6 +65,11 @@ type MediaNode = {
   } | null;
 } | null;
 
+type BadgeNode = {
+  sourceUrl: string | null;
+  altText: string | null;
+} | null;
+
 type GlobalProductBlocksResponse = {
   productPageGlobalBlocks: {
     productPageGlobalBlocksContent: {
@@ -62,6 +81,10 @@ type GlobalProductBlocksResponse = {
       app_heading_start: string | null;
       app_heading_highlight: string | null;
       appDescription: Array<{ paragraph: string | null }> | null;
+      appStoreBadge: { node: BadgeNode } | null;
+      appStoreUrl: string | null;
+      googlePlayBadge: { node: BadgeNode } | null;
+      googlePlayUrl: string | null;
     } | null;
   } | null;
 };
@@ -73,11 +96,19 @@ export type LookinbodyWebBlockData = {
   image: HeroImage | null;
 };
 
+export type InbodyAppStoreButton = {
+  store: "appStore" | "googlePlay";
+  href: string;
+  badgeSrc: string;
+  alt: string;
+};
+
 export type InbodyAppBlockData = {
   headingStart: string;
   headingHighlight: string;
   paragraphs: string[];
   image: HeroImage | null;
+  storeButtons: InbodyAppStoreButton[];
 };
 
 export type ProductGlobalBlocksData = {
@@ -104,6 +135,46 @@ function mapParagraphs(
   return (rows ?? [])
     .map((item) => item.paragraph?.replace(/\u00a0/g, " ").trim() ?? "")
     .filter(Boolean);
+}
+
+/** SVG store badges — no mediaDetails; map src only when badge + URL are both set. */
+function mapStoreButtons(content: {
+  appStoreBadge?: { node: BadgeNode } | null;
+  appStoreUrl?: string | null;
+  googlePlayBadge?: { node: BadgeNode } | null;
+  googlePlayUrl?: string | null;
+} | null | undefined): InbodyAppStoreButton[] {
+  if (!content) return [];
+
+  const buttons: InbodyAppStoreButton[] = [];
+
+  const appStoreSrc = content.appStoreBadge?.node?.sourceUrl?.trim();
+  const appStoreUrl = content.appStoreUrl?.trim();
+  if (appStoreSrc && appStoreUrl) {
+    buttons.push({
+      store: "appStore",
+      href: appStoreUrl,
+      badgeSrc: wordpressMediaSrc(appStoreSrc),
+      alt:
+        content.appStoreBadge?.node?.altText?.trim() ||
+        "Download on the App Store",
+    });
+  }
+
+  const googlePlaySrc = content.googlePlayBadge?.node?.sourceUrl?.trim();
+  const googlePlayUrl = content.googlePlayUrl?.trim();
+  if (googlePlaySrc && googlePlayUrl) {
+    buttons.push({
+      store: "googlePlay",
+      href: googlePlayUrl,
+      badgeSrc: wordpressMediaSrc(googlePlaySrc),
+      alt:
+        content.googlePlayBadge?.node?.altText?.trim() ||
+        "Get it on Google Play",
+    });
+  }
+
+  return buttons;
 }
 
 /** Memoized per-request — safe to call from multiple places without refetching. */
@@ -141,14 +212,20 @@ export const getProductGlobalBlocks = cache(
       const appHeadingHighlight = content?.app_heading_highlight?.trim() || "";
       const appParagraphs = mapParagraphs(content?.appDescription);
       const appImage = mapImage(content?.app_image?.node ?? null, "InBody App");
+      const storeButtons = mapStoreButtons(content);
 
       const inbodyApp: InbodyAppBlockData | null =
-        appImage || appHeadingStart || appHeadingHighlight || appParagraphs.length > 0
+        appImage ||
+        appHeadingStart ||
+        appHeadingHighlight ||
+        appParagraphs.length > 0 ||
+        storeButtons.length > 0
           ? {
               headingStart: appHeadingStart,
               headingHighlight: appHeadingHighlight,
               paragraphs: appParagraphs,
               image: appImage,
+              storeButtons,
             }
           : null;
 

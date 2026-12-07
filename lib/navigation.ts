@@ -29,6 +29,14 @@ function group(heading: string, links: NavLink[], icon?: NavGroup["icon"]): NavG
   return { heading, icon, links };
 }
 
+/** LookinBody Web Cloud — NL vs UK/FR/DE. Default UK (EN). Set NEXT_PUBLIC_SITE_MARKET=nl|uk|fr|de. */
+function lookinBodyCloudHref() {
+  const market = (process.env.NEXT_PUBLIC_SITE_MARKET ?? "uk").toLowerCase();
+  return market === "nl" || market === "nld"
+    ? "https://nld.lookinbody.com/"
+    : "https://gbr.lookinbody.com/";
+}
+
 export const navigation: NavItem[] = [
   {
     label: "About Us",
@@ -121,8 +129,21 @@ export const navigation: NavItem[] = [
           group("Blood Pressure Monitors", [
             { label: "InBody BPBIO 750", href: "/product/inbody-bpbio-750" },
           ], "bloodPressure"),
+          group(
+            "Software Solutions",
+            [
+              {
+                label: "lookinBody Web Cloud Database Management",
+                href: lookinBodyCloudHref(),
+              },
+              { label: "lookinBody Web", href: "/lookinbody-web" },
+              { label: "InBody App", href: "/inbody-app" },
+              { label: "InBody Touch", href: "/product/inbody-touch" },
+            ],
+            "software",
+          ),
           group("InBody Academy", [
-            { label: "Online Course Registration", href: "https://academyeu.inbody.com/" },
+            { label: "Online Courses Registration", href: "https://academyeu.inbody.com/" },
           ], "academy"),
         ],
       },
@@ -141,7 +162,6 @@ export const navigation: NavItem[] = [
             { label: "Pharmacy", href: "/sector/pharmacy" },
             { label: "Beauty", href: "/sector/beauty" },
             { label: "Medical", href: "/sector/medical" },
-            { label: "Physiotherapy", href: "/sector/physiotherapy" },
           ], "wellness"),
         ],
       },
@@ -157,6 +177,10 @@ export const navigation: NavItem[] = [
             { label: "Preventive Healthcare", href: "/sector/medical/preventive-healthcare" },
             { label: "Research", href: "/sector/medical/research" },
             { label: "Sports Medicine", href: "/sector/medical/sports-medicine" },
+            {
+              label: "Physiotherapy and Rehabilitation",
+              href: "/sector/medical/physiotherapy",
+            },
           ], "clinical"),
         ],
       },

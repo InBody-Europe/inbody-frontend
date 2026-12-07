@@ -15,6 +15,7 @@ export function SectorHero({
   headingLine1,
   headingHighlight,
   cta,
+  ctaSecondary,
   image,
 }: SectorHeroProps) {
   const theme = getSectorTheme(slug);
@@ -30,6 +31,8 @@ export function SectorHero({
     theme.textTone === "white" && !theme.heroHighlightAccent
       ? { color: "#ffffff" }
       : { color: theme.accentColor };
+
+  const hasButtons = Boolean(cta || ctaSecondary);
 
   return (
     <section
@@ -52,14 +55,16 @@ export function SectorHero({
         </div>
       ) : null}
 
-      <div
-        className="sector-hero-gradient hero-gradient-enter pointer-events-none absolute inset-0"
-        style={{
-          background: theme.gradient,
-          opacity: theme.heroOverlayOpacity ?? 1,
-        }}
-        aria-hidden
-      />
+      {(theme.heroOverlayOpacity ?? 1) > 0 ? (
+        <div
+          className="sector-hero-gradient hero-gradient-enter pointer-events-none absolute inset-0"
+          style={{
+            background: theme.gradient,
+            opacity: theme.heroOverlayOpacity ?? 1,
+          }}
+          aria-hidden
+        />
+      ) : null}
 
       <Container className="relative z-10 flex min-h-[650px] flex-col items-center justify-center pt-[var(--navbar-height)] pb-20 text-center sm:pb-24 lg:items-start lg:pb-28 lg:text-left">
         <h1
@@ -80,16 +85,28 @@ export function SectorHero({
           ) : null}
         </h1>
 
-        {cta ? (
-          <div className="hero-enter hero-enter-delay-3 mt-6 flex justify-center sm:mt-8 lg:justify-start">
-            <Button
-              href={cta.url}
-              target={cta.target}
-              size="lg"
-              variant={theme.textTone === "white" ? "light" : "primary"}
-            >
-              {cta.title}
-            </Button>
+        {hasButtons ? (
+          <div className="hero-enter hero-enter-delay-3 mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4 lg:justify-start">
+            {cta ? (
+              <Button
+                href={cta.url}
+                target={cta.target}
+                size="lg"
+                variant={theme.textTone === "white" ? "ghost" : "primary"}
+              >
+                {cta.title}
+              </Button>
+            ) : null}
+            {ctaSecondary ? (
+              <Button
+                href={ctaSecondary.url}
+                target={ctaSecondary.target}
+                size="lg"
+                variant="secondary"
+              >
+                {ctaSecondary.title}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </Container>

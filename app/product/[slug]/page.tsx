@@ -2,13 +2,14 @@ import { notFound } from "next/navigation";
 import { InbodyAppBlock } from "@/components/product/InbodyAppBlock";
 import { LookinbodyWebBlock } from "@/components/product/LookinbodyWebBlock";
 import { ProductFeatureGrid } from "@/components/product/ProductFeatureGrid";
-import { ProductGatedForm } from "@/components/product/ProductGatedForm";
 import { ProductHealthCorner } from "@/components/product/ProductHealthCorner";
 import { ProductHero } from "@/components/product/ProductHero";
 import { ProductHighlights } from "@/components/product/ProductHighlights";
 import { ProductIntro } from "@/components/product/ProductIntro";
 import { ProductParameters } from "@/components/product/ProductParameters";
 import { ProductResultSheet } from "@/components/product/ProductResultSheet";
+import { InbodyTouchLayout } from "@/components/product/touch/InbodyTouchLayout";
+import { GravityFormSection } from "@/components/shared/GravityFormSection";
 import { getProductGlobalBlocks } from "@/lib/graphql/product-global-blocks";
 import { getProductPage, getProductSlugs } from "@/lib/graphql/product";
 
@@ -25,6 +26,18 @@ export default async function ProductPage({
     getProductGlobalBlocks(),
   ]);
   if (!product) notFound();
+
+  if (product.layout === "touch") {
+    return (
+      <InbodyTouchLayout
+        hero={product.hero}
+        touchIntro={product.touchIntro}
+        touchEcosystem={product.touchEcosystem}
+        touchShowcase={product.touchShowcase}
+        touchHighlights={product.touchHighlights}
+      />
+    );
+  }
 
   return (
     <>
@@ -47,7 +60,14 @@ export default async function ProductPage({
       {globalBlocks.inbodyApp ? (
         <InbodyAppBlock {...globalBlocks.inbodyApp} />
       ) : null}
-      {product.gatedForm ? <ProductGatedForm {...product.gatedForm} /> : null}
+      {product.gatedForm ? (
+        <GravityFormSection
+          headingLine={product.gatedForm.headingLine1}
+          headingHighlight={product.gatedForm.headingHighlight}
+          formId={product.gatedForm.formId}
+          id="download"
+        />
+      ) : null}
     </>
   );
 }

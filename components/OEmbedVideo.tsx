@@ -14,7 +14,7 @@ export function OEmbedVideo({ embed, className }: OEmbedVideoProps) {
       className={`oembed-video relative aspect-video w-full overflow-hidden rounded-[20px] bg-black/5 ${className ?? ""}`}
     >
       <div
-        className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full [&>iframe]:border-0"
+        className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full [&>iframe]:border-0 [&>video]:h-full [&>video]:w-full [&>video]:object-contain"
         dangerouslySetInnerHTML={{ __html: markup }}
       />
     </div>

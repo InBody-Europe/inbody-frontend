@@ -7,6 +7,7 @@ export function Fitness() {
       headingLine1="Body composition data"
       headingHighlight="built for performance coaching"
       cta={{ title: "Find a device", url: "/product-overview", target: undefined }}
+      ctaSecondary={null}
       image={{ src: "/sample-sector-fitness.jpg", alt: "Athlete reviewing InBody results" }}
     />
   );
@@ -19,6 +20,7 @@ export function Medical() {
       headingLine1="Clinical-grade insight"
       headingHighlight="for every patient visit"
       cta={{ title: "Explore solutions", url: "/product-overview", target: undefined }}
+      ctaSecondary={null}
       image={{ src: "/sample-sector-medical.jpg", alt: "Clinician reviewing body composition chart" }}
     />
   );

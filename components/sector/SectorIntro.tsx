@@ -24,8 +24,6 @@ export function SectorIntro({
       headingId="sector-intro-heading"
       media={media}
       background={background}
-      // Sector Intro keeps desktop-right + mobile-center (unchanged).
-      align="right"
       paragraphs={paragraphs}
       heading={
         headingLine1 || headingHighlight ? (

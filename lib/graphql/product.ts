@@ -1,6 +1,6 @@
 import { fetchGraphQL } from "@/lib/graphql/client";
 import type { HeroCta, HeroImage } from "@/lib/graphql/homepage";
-import { getGravityForm, type GravityFormData } from "@/lib/gravity-forms";
+import { mapHeadingParts, splitParagraphs, type HeadingParts } from "@/lib/text";
 import { wordpressMediaSrc } from "@/lib/wordpress";
 
 const LIST_PRODUCT_SLUGS_QUERY = /* GraphQL */ `
@@ -28,6 +28,7 @@ const PRODUCT_PAGE_QUERY = /* GraphQL */ `
         }
       }
       productPageContent {
+        product_layout
         heroTagline
         heroCta {
           url
@@ -144,6 +145,65 @@ const PRODUCT_PAGE_QUERY = /* GraphQL */ `
         gatedHeadingHighlight
         # Live WP field name is gravityFormId (not gatedFormId).
         gravityFormId
+        # Touch layout only — ignored on standard products.
+        touch_intro_heading_start
+        touch_intro_heading_highlight
+        touch_intro_heading_end
+        touch_intro_paragraphs
+        touch_intro_roi_label
+        touch_intro_icons {
+          icon {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+          label
+        }
+        touch_intro_rotating_images {
+          image {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+        touch_ecosystem_heading_highlight
+        touch_ecosystem_heading_end
+        touch_ecosystem_paragraphs
+        touch_ecosystem_image {
+          node {
+            sourceUrl
+            altText
+            mediaDetails {
+              width
+              height
+            }
+          }
+        }
+        touch_showcase_heading_start
+        touch_showcase_heading_highlight
+        touch_showcase_text_left
+        touch_showcase_text_right
+        touch_showcase_slides {
+          touch_showcase_slider_image {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+          touch_showcase_slider_title
+        }
+        touch_highlights_slides {
+          touch_highlights_heading_highlight
+          touch_highlights_paragraphs
+          touch_highlights_image {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
       }
     }
   }
@@ -171,6 +231,7 @@ type ProductPageResponse = {
     title: string | null;
     featuredImage: { node: MediaNode } | null;
     productPageContent: {
+      product_layout: string[] | string | null;
       heroTagline: string | null;
       heroCta: {
         url: string | null;
@@ -226,6 +287,39 @@ type ProductPageResponse = {
       gatedHeadingLine1: string | null;
       gatedHeadingHighlight: string | null;
       gravityFormId: number | null;
+      touch_intro_heading_start: string | null;
+      touch_intro_heading_highlight: string | null;
+      touch_intro_heading_end: string | null;
+      touch_intro_paragraphs: string | null;
+      touch_intro_roi_label: string | null;
+      touch_intro_icons: Array<{
+        icon: { node: { sourceUrl: string | null; altText: string | null } | null } | null;
+        label: string | null;
+      } | null> | null;
+      touch_intro_rotating_images: Array<{
+        image: { node: { sourceUrl: string | null; altText: string | null } | null } | null;
+      } | null> | null;
+      touch_ecosystem_heading_highlight: string | null;
+      touch_ecosystem_heading_end: string | null;
+      touch_ecosystem_paragraphs: string | null;
+      touch_ecosystem_image: { node: MediaNode } | null;
+      touch_showcase_heading_start: string | null;
+      touch_showcase_heading_highlight: string | null;
+      touch_showcase_text_left: string | null;
+      touch_showcase_text_right: string | null;
+      touch_showcase_slides: Array<{
+        touch_showcase_slider_image: {
+          node: { sourceUrl: string | null; altText: string | null } | null;
+        } | null;
+        touch_showcase_slider_title: string | null;
+      } | null> | null;
+      touch_highlights_slides: Array<{
+        touch_highlights_heading_highlight: string | null;
+        touch_highlights_paragraphs: string | null;
+        touch_highlights_image: {
+          node: { sourceUrl: string | null; altText: string | null } | null;
+        } | null;
+      } | null> | null;
     } | null;
   } | null;
 };
@@ -303,10 +397,65 @@ export type ProductResultSheetData = {
 export type ProductGatedFormData = {
   headingLine1: string;
   headingHighlight: string;
-  form: GravityFormData;
+  formId: number;
 };
 
+export type TouchIntroMedia = {
+  src: string;
+  alt: string;
+};
+
+export type TouchIntroIcon = {
+  icon: TouchIntroMedia | null;
+  label: string;
+};
+
+export type TouchIntroData = {
+  headingStart: string | null;
+  headingHighlight: string | null;
+  headingEnd: string | null;
+  paragraphs: string[];
+  roiLabel: string | null;
+  icons: TouchIntroIcon[];
+  rotatingImages: TouchIntroMedia[];
+};
+
+export type TouchEcosystemData = {
+  heading: HeadingParts;
+  paragraphs: string[];
+  image: HeroImage | null;
+};
+
+export type TouchShowcaseSlide = {
+  image: TouchIntroMedia | null;
+  title: string;
+};
+
+export type TouchShowcaseData = {
+  heading: HeadingParts;
+  textLeft: string | null;
+  textRight: string | null;
+  slides: TouchShowcaseSlide[];
+};
+
+export type TouchHighlightsSlide = {
+  headingStart: string | null;
+  headingHighlight: string | null;
+  headingEnd: string | null;
+  subheading: string | null;
+  paragraphs: string[];
+  cta: null;
+  image: TouchIntroMedia | null;
+};
+
+export type TouchHighlightsData = {
+  slides: TouchHighlightsSlide[];
+};
+
+export type ProductLayout = "standard" | "touch";
+
 export type ProductPageData = {
+  layout: ProductLayout;
   hero: ProductHeroData;
   intro: ProductIntroData | null;
   features: ProductFeatureGridData | null;
@@ -315,7 +464,33 @@ export type ProductPageData = {
   healthCorner: ProductHealthCornerData | null;
   resultSheet: ProductResultSheetData | null;
   gatedForm: ProductGatedFormData | null;
+  touchIntro: TouchIntroData | null;
+  touchEcosystem: TouchEcosystemData | null;
+  touchShowcase: TouchShowcaseData | null;
+  touchHighlights: TouchHighlightsData | null;
 };
+
+const PRODUCT_LAYOUTS = ["standard", "touch"] as const;
+
+/**
+ * Resolve ACF `product_layout` (Select array) to a known layout key.
+ * Defaults to "standard" for null / empty / unrecognized values.
+ */
+export function getProductLayout(
+  productLayout: string[] | string | null | undefined,
+): ProductLayout {
+  const raw = firstSelect(productLayout).toLowerCase();
+  if (!raw || raw === "standard") return "standard";
+  if (raw === "touch") return "touch";
+
+  if (process.env.NODE_ENV !== "production") {
+    console.warn(
+      `[product] Unknown product_layout "${raw}" — falling back to "standard". Known: ${PRODUCT_LAYOUTS.join(", ")}.`,
+    );
+  }
+
+  return "standard";
+}
 
 function cleanText(value: string) {
   return value.replace(/\u200b/g, "").trim();
@@ -381,6 +556,7 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
 
     const title = product.title.trim();
     const content = product.productPageContent;
+    const layout = getProductLayout(content?.product_layout);
 
     const hero: ProductHeroData = {
       title,
@@ -565,27 +741,183 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
     const gatedHeadingLine1 = content?.gatedHeadingLine1?.trim() || "";
     const gatedHeadingHighlight = content?.gatedHeadingHighlight?.trim() || "";
     const gatedFormId = content?.gravityFormId;
-    const gatedGravityForm =
-      typeof gatedFormId === "number" && gatedFormId > 0
-        ? await getGravityForm(gatedFormId)
-        : null;
-
     const gatedForm: ProductGatedFormData | null =
-      gatedGravityForm && (gatedHeadingLine1 || gatedHeadingHighlight)
+      typeof gatedFormId === "number" && gatedFormId > 0
         ? {
             headingLine1: gatedHeadingLine1 || "Get in",
             headingHighlight: gatedHeadingHighlight || "touch",
-            form: gatedGravityForm,
+            formId: gatedFormId,
           }
-        : gatedGravityForm
+        : null;
+
+    const touchHeadingStart = content?.touch_intro_heading_start?.trim()
+      ? cleanText(content.touch_intro_heading_start)
+      : null;
+    const touchHeadingHighlight = content?.touch_intro_heading_highlight?.trim()
+      ? cleanText(content.touch_intro_heading_highlight)
+      : null;
+    const touchHeadingEnd = content?.touch_intro_heading_end?.trim()
+      ? cleanText(content.touch_intro_heading_end)
+      : null;
+    const touchParagraphs = splitParagraphs(content?.touch_intro_paragraphs);
+    const touchRoiLabel = content?.touch_intro_roi_label?.trim()
+      ? cleanText(content.touch_intro_roi_label)
+      : null;
+    const touchIcons = (content?.touch_intro_icons ?? [])
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .map((row) => {
+        const label = row.label?.trim() ? cleanText(row.label) : "";
+        const iconNode = row.icon?.node;
+        const icon = iconNode?.sourceUrl
           ? {
-              headingLine1: "Get in",
-              headingHighlight: "touch",
-              form: gatedGravityForm,
+              src: wordpressMediaSrc(iconNode.sourceUrl),
+              // TODO: real alt text in WP Media Library before launch.
+              alt: iconNode.altText?.trim() || (label ? `${label} icon` : "Icon"),
             }
           : null;
+        return { icon, label };
+      })
+      .filter((row) => row.icon || row.label);
+    const touchRotatingImages = (content?.touch_intro_rotating_images ?? [])
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .map((row) => {
+        const node = row.image?.node;
+        if (!node?.sourceUrl) return null;
+        return {
+          src: wordpressMediaSrc(node.sourceUrl),
+          // TODO: real alt text in WP Media Library before launch.
+          alt: node.altText?.trim() || "InBody Touch in use",
+        };
+      })
+      .filter((image): image is TouchIntroMedia => image !== null);
+
+    const touchIntro: TouchIntroData | null =
+      touchHeadingStart ||
+      touchHeadingHighlight ||
+      touchHeadingEnd ||
+      touchParagraphs.length > 0 ||
+      touchRoiLabel ||
+      touchIcons.length > 0 ||
+      touchRotatingImages.length > 0
+        ? {
+            headingStart: touchHeadingStart,
+            headingHighlight: touchHeadingHighlight,
+            headingEnd: touchHeadingEnd,
+            paragraphs: touchParagraphs,
+            roiLabel: touchRoiLabel,
+            icons: touchIcons,
+            rotatingImages: touchRotatingImages,
+          }
+        : null;
+
+    const touchEcosystemHeading = mapHeadingParts(
+      null,
+      content?.touch_ecosystem_heading_highlight,
+      content?.touch_ecosystem_heading_end,
+    );
+    const touchEcosystemParagraphs = splitParagraphs(
+      content?.touch_ecosystem_paragraphs,
+    );
+    const touchEcosystemImage = mapImage(
+      content?.touch_ecosystem_image?.node ?? null,
+      "InBody ecosystem devices overview",
+    );
+    const touchEcosystem: TouchEcosystemData | null =
+      touchEcosystemHeading.highlight ||
+      touchEcosystemHeading.end ||
+      touchEcosystemParagraphs.length > 0 ||
+      touchEcosystemImage
+        ? {
+            heading: touchEcosystemHeading,
+            paragraphs: touchEcosystemParagraphs,
+            image: touchEcosystemImage,
+          }
+        : null;
+
+    const touchShowcaseHeading = mapHeadingParts(
+      content?.touch_showcase_heading_start,
+      content?.touch_showcase_heading_highlight,
+      null,
+    );
+    const touchShowcaseTextLeft = content?.touch_showcase_text_left?.trim()
+      ? cleanText(content.touch_showcase_text_left)
+      : null;
+    const touchShowcaseTextRight = content?.touch_showcase_text_right?.trim()
+      ? cleanText(content.touch_showcase_text_right)
+      : null;
+    const touchShowcaseSlides = (content?.touch_showcase_slides ?? [])
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .map((row) => {
+        const title = row.touch_showcase_slider_title?.trim()
+          ? cleanText(row.touch_showcase_slider_title)
+          : "";
+        const node = row.touch_showcase_slider_image?.node;
+        const image = node?.sourceUrl
+          ? {
+              src: wordpressMediaSrc(node.sourceUrl),
+              // TODO: real alt text in WP Media Library before launch.
+              alt: node.altText?.trim() || title || "InBody Touch device",
+            }
+          : null;
+        return { image, title };
+      })
+      .filter((slide) => slide.image || slide.title);
+
+    const touchShowcase: TouchShowcaseData | null =
+      touchShowcaseHeading.start ||
+      touchShowcaseHeading.highlight ||
+      touchShowcaseTextLeft ||
+      touchShowcaseTextRight ||
+      touchShowcaseSlides.length > 0
+        ? {
+            heading: touchShowcaseHeading,
+            textLeft: touchShowcaseTextLeft,
+            textRight: touchShowcaseTextRight,
+            slides: touchShowcaseSlides,
+          }
+        : null;
+
+    const touchHighlightsSlides = (content?.touch_highlights_slides ?? [])
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .map((row) => {
+        const headingHighlight = row.touch_highlights_heading_highlight?.trim()
+          ? cleanText(row.touch_highlights_heading_highlight)
+          : null;
+        const paragraphs = splitParagraphs(row.touch_highlights_paragraphs);
+        const node = row.touch_highlights_image?.node;
+        const image = node?.sourceUrl
+          ? {
+              src: wordpressMediaSrc(node.sourceUrl),
+              // TODO: real alt text in WP Media Library before launch.
+              alt:
+                node.altText?.trim() ||
+                (headingHighlight
+                  ? `${headingHighlight} feature screenshot`
+                  : "InBody Touch feature screenshot"),
+            }
+          : null;
+        return {
+          headingStart: null,
+          headingHighlight,
+          headingEnd: null,
+          subheading: null,
+          paragraphs,
+          cta: null,
+          image,
+        } satisfies TouchHighlightsSlide;
+      })
+      .filter(
+        (slide) =>
+          slide.headingHighlight || slide.paragraphs.length > 0 || slide.image,
+      );
+
+    const touchHighlights: TouchHighlightsData | null =
+      touchHighlightsSlides.length > 0
+        ? { slides: touchHighlightsSlides }
+        : null;
 
     return {
+      layout,
       hero,
       intro,
       features: featureGrid,
@@ -594,6 +926,10 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
       healthCorner,
       resultSheet,
       gatedForm,
+      touchIntro,
+      touchEcosystem,
+      touchShowcase,
+      touchHighlights,
     };
   } catch (error) {
     console.error(`Failed to load product page for "${slug}":`, error);

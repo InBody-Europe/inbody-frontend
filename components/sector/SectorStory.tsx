@@ -109,7 +109,7 @@ export function SectorStory({
 
               <div
                 className={[
-                  "relative text-center lg:text-right",
+                  "relative text-center lg:text-left",
                   singleCard
                     ? "px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-12 xl:px-12 xl:py-14"
                     : "px-1 py-2 sm:px-2 lg:py-6 xl:py-8",
@@ -135,7 +135,7 @@ export function SectorStory({
                 {paragraphs.length > 0 ? (
                   <div
                     className={[
-                      "mt-5 space-y-4 sm:mt-6 lg:ml-auto lg:mr-0",
+                      "mt-5 space-y-4 sm:mt-6 lg:mr-auto lg:ml-0",
                       singleCard ? "max-w-2xl" : "max-w-xl",
                     ].join(" ")}
                   >
@@ -148,7 +148,7 @@ export function SectorStory({
                 ) : null}
 
                 {canSwap ? (
-                  <div className="mt-8 flex items-center justify-end gap-5 text-ink sm:mt-10">
+                  <div className="mt-8 flex items-center justify-center gap-5 text-ink sm:mt-10 lg:justify-start">
                     <button
                       type="button"
                       aria-label="Show previous story card"

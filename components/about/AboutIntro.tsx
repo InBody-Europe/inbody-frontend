@@ -67,7 +67,7 @@ export function AboutIntro({
                 />
               ) : null}
 
-              <div className="relative z-10 w-full px-5 py-8 text-center sm:px-8 sm:py-10 md:px-10 lg:px-4 lg:py-12 lg:text-right xl:px-8 xl:py-14">
+              <div className="relative z-10 w-full px-5 py-8 text-center sm:px-8 sm:py-10 md:px-10 lg:px-4 lg:py-12 lg:text-left xl:px-8 xl:py-14">
                 <AboutInlineHeading
                   id="about-intro-heading"
                   parts={heading}
@@ -75,7 +75,7 @@ export function AboutIntro({
                 />
 
                 {paragraphs.length > 0 ? (
-                  <div className="mx-auto mt-5 w-full max-w-2xl space-y-4 sm:mt-6 lg:ml-auto lg:mr-0">
+                  <div className="mx-auto mt-5 w-full max-w-2xl space-y-4 sm:mt-6 lg:mr-auto lg:ml-0">
                     {paragraphs.map((paragraph, index) => (
                       <p key={index} className="text-body text-ink">
                         {paragraph}

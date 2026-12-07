@@ -502,7 +502,11 @@ function SectorsPanel({
 
           <div className="mt-auto flex justify-center pt-5 lg:justify-start lg:pt-8">
             {display.cta ? (
-              <Button href={display.cta.href} target={display.cta.target}>
+              <Button
+                href={display.cta.href}
+                target={display.cta.target}
+                variant={textDark ? "ghost" : "primary"}
+              >
                 {display.cta.title}
               </Button>
             ) : null}

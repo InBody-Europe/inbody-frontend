@@ -6,6 +6,12 @@ import type { ProductHeroData } from "@/lib/graphql/product";
 
 export function ProductHero({ title, tagline, cta, image }: ProductHeroData) {
   const headingLabel = tagline ? `${title}. ${tagline}` : title;
+  // Cut-out assets often include a few empty pixels under the feet — nudge down
+  // so the product sits on the hero floor (section overflow clips the excess).
+  const imageLift =
+    image?.height && image.height > 0
+      ? `${(16 / image.height) * 100}%`
+      : undefined;
 
   return (
     <section
@@ -26,7 +32,7 @@ export function ProductHero({ title, tagline, cta, image }: ProductHeroData) {
 
           {cta ? (
             <div className="hero-enter hero-enter-delay-2 mt-6 sm:mt-8">
-              <Button href={cta.url} target={cta.target} size="lg">
+              <Button href={cta.url} target={cta.target} variant="primary" size="lg">
                 {cta.title}
               </Button>
             </div>
@@ -44,7 +50,8 @@ export function ProductHero({ title, tagline, cta, image }: ProductHeroData) {
                 preload
                 unoptimized
                 sizes="(max-width: 1023px) 75vw, 42vw"
-                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[calc(100dvh-var(--navbar-height)-2.5rem)] lg:max-w-none"
+                className="mx-auto block h-auto w-auto max-h-[min(48vh,26rem)] max-w-full object-contain object-bottom lg:mx-0 lg:max-h-[calc(100dvh-var(--navbar-height))] lg:max-w-none"
+                style={imageLift ? { transform: `translateY(${imageLift})` } : undefined}
               />
             </div>
           </div>

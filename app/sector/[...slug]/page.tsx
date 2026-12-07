@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
+import { TestimonialsSection } from "@/components/shared/TestimonialsSection";
 import { SectorApplicationsMenu } from "@/components/sector/SectorApplicationsMenu";
 import { SectorContact } from "@/components/sector/SectorContact";
 import { SectorDeviceCta } from "@/components/sector/SectorDeviceCta";
@@ -15,7 +15,7 @@ import {
   getSectorSlugs,
   sectorUri,
 } from "@/lib/graphql/sector";
-import { getTestimonialsByCategory } from "@/lib/graphql/testimonials";
+import { getSectorTheme } from "@/lib/sector-theme";
 
 export async function generateStaticParams() {
   return getSectorSlugs();
@@ -35,12 +35,9 @@ export default async function SectorPage({
   const showApplicationsMenu =
     sectorKey === "medical" || currentUri.startsWith("/sector/medical/");
 
-  const [testimonials, medicalApps] = await Promise.all([
-    sectorKey
-      ? getTestimonialsByCategory([`sector-${sectorKey}`])
-      : Promise.resolve([]),
-    showApplicationsMenu ? getMedicalApplications() : Promise.resolve([]),
-  ]);
+  const medicalApps = showApplicationsMenu
+    ? await getMedicalApplications()
+    : [];
 
   // Theme prop still named `slug` on section components — value is the fixed sectorKey.
   const themeKey = sectorKey ?? "";
@@ -65,12 +62,10 @@ export default async function SectorPage({
       {sector.deviceCta ? (
         <SectorDeviceCta slug={themeKey} {...sector.deviceCta} />
       ) : null}
-      {sectorKey && testimonials.length > 0 ? (
-        <TestimonialsCarousel
-          testimonials={testimonials}
-          themeSlug={sectorKey}
-        />
-      ) : null}
+      <TestimonialsSection
+        categories={sectorKey ? [`sector-${sectorKey}`] : []}
+        theme={getSectorTheme(themeKey)}
+      />
       {sector.contact ? (
         <SectorContact slug={themeKey} {...sector.contact} />
       ) : null}

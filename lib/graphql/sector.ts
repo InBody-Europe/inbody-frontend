@@ -11,7 +11,7 @@ import {
 import { normalizeOEmbed } from "@/lib/oembed-video";
 import { resolveSectorKey, type SectorKey } from "@/lib/sector-theme";
 import { cleanText, splitParagraphs } from "@/lib/text";
-import { wordpressMediaSrc } from "@/lib/wordpress";
+import { toFrontendHref, wordpressMediaSrc } from "@/lib/wordpress";
 
 const LIST_SECTOR_SLUGS_QUERY = /* GraphQL */ `
   query ListSectorSlugs {
@@ -56,6 +56,11 @@ const SECTOR_PAGE_QUERY = /* GraphQL */ `
         sector_hero_heading_line_1
         sector_hero_heading_highlight
         sector_hero_cta {
+          url
+          title
+          target
+        }
+        sector_hero_cta_secondary {
           url
           title
           target
@@ -106,6 +111,11 @@ const SECTOR_PAGE_QUERY = /* GraphQL */ `
         }
         sectorStatsImagePosition
         sectorStatsCta {
+          url
+          title
+          target
+        }
+        sector_stats_cta_secondary {
           url
           title
           target
@@ -227,6 +237,11 @@ type SectorPageResponse = {
         title: string | null;
         target: string | null;
       } | null;
+      sector_hero_cta_secondary: {
+        url: string | null;
+        title: string | null;
+        target: string | null;
+      } | null;
       sector_intro_media_type: string[] | string | null;
       sector_intro_image: {
         node: MediaNode | null;
@@ -256,6 +271,11 @@ type SectorPageResponse = {
       } | null;
       sectorStatsImagePosition: string[] | string | null;
       sectorStatsCta: {
+        url: string | null;
+        title: string | null;
+        target: string | null;
+      } | null;
+      sector_stats_cta_secondary: {
         url: string | null;
         title: string | null;
         target: string | null;
@@ -327,6 +347,7 @@ export type SectorHeroData = {
   headingLine1: string | null;
   headingHighlight: string | null;
   cta: HeroCta | null;
+  ctaSecondary: HeroCta | null;
   image: SectorHeroImage | null;
 };
 
@@ -370,6 +391,7 @@ export type SectorStatsData = {
   image: { src: string; alt: string } | null;
   imagePosition: "left" | "right";
   cta: HeroCta | null;
+  ctaSecondary: HeroCta | null;
   hotspots: SectorStatsHotspot[];
 };
 
@@ -469,7 +491,7 @@ function mapCta(
 
   return {
     title: cleanText(title),
-    url,
+    url: toFrontendHref(url),
     target: cta?.target?.trim() || undefined,
   };
 }
@@ -646,6 +668,7 @@ function mapStats(
     image,
     imagePosition,
     cta: mapCta(content.sectorStatsCta),
+    ctaSecondary: mapCta(content.sector_stats_cta_secondary),
     hotspots,
   };
 }
@@ -888,6 +911,7 @@ export async function getSectorPage(
         headingLine1,
         headingHighlight,
         cta: mapCta(content?.sector_hero_cta ?? null),
+        ctaSecondary: mapCta(content?.sector_hero_cta_secondary ?? null),
         image,
       },
       intro: mapIntro(content),
